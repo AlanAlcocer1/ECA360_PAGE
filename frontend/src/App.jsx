@@ -1,21 +1,22 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { SiteSettingsProvider, useSiteSettings } from './context/SiteSettingsContext'
-import PublicLayout from './components/layout/PublicLayout'
 import LandingPage from './pages/LandingPage'
-import EventPage from './pages/EventPage'
-import SocialsPage from './pages/SocialsPage'
-import NotFoundPage from './pages/NotFoundPage'
-import AdminLoginPage from './pages/admin/AdminLoginPage'
-import RequireAuth from './components/admin/RequireAuth'
-import AdminLayout from './components/admin/AdminLayout'
-import AdminDashboardPage from './pages/admin/AdminDashboardPage'
-import AdminEventsPage from './pages/admin/AdminEventsPage'
-import AdminEventEditorPage from './pages/admin/AdminEventEditorPage'
-import AdminCommentsPage from './pages/admin/AdminCommentsPage'
-import AdminSettingsPage from './pages/admin/AdminSettingsPage'
-import AdminMigrateR2Page from './pages/admin/AdminMigrateR2Page'
+
+const PublicLayout = lazy(() => import('./components/layout/PublicLayout'))
+const EventPage = lazy(() => import('./pages/EventPage'))
+const SocialsPage = lazy(() => import('./pages/SocialsPage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'))
+const RequireAuth = lazy(() => import('./components/admin/RequireAuth'))
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout'))
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
+const AdminEventsPage = lazy(() => import('./pages/admin/AdminEventsPage'))
+const AdminEventEditorPage = lazy(() => import('./pages/admin/AdminEventEditorPage'))
+const AdminCommentsPage = lazy(() => import('./pages/admin/AdminCommentsPage'))
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
+const AdminMigrateR2Page = lazy(() => import('./pages/admin/AdminMigrateR2Page'))
 
 function AppToaster() {
   const { settings } = useSiteSettings()
@@ -45,35 +46,41 @@ function CanonicalAdminPath() {
   return null
 }
 
+function RouteFallback() {
+  return <div className="min-h-[40vh]" aria-hidden />
+}
+
 export default function App() {
   return (
     <SiteSettingsProvider>
       <BrowserRouter>
         <AppToaster />
         <CanonicalAdminPath />
-        <Routes>
-          <Route index element={<LandingPage />} />
-          <Route path="eventos" element={<Navigate to={{ pathname: '/', hash: 'eventos' }} replace />} />
-          <Route path="evento/:slug" element={<EventPage />} />
-          <Route element={<PublicLayout />}>
-            <Route path="redes" element={<SocialsPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-
-          <Route path="/admin/login" element={<AdminLoginPage />} />
-          <Route path="/admin" element={<RequireAuth />}>
-            <Route element={<AdminLayout />}>
-              <Route index element={<AdminDashboardPage />} />
-              <Route path="eventos" element={<AdminEventsPage />} />
-              <Route path="eventos/nuevo" element={<AdminEventEditorPage />} />
-              <Route path="eventos/:id" element={<AdminEventEditorPage />} />
-              <Route path="comentarios" element={<AdminCommentsPage />} />
-              <Route path="migrar-r2" element={<AdminMigrateR2Page />} />
-              <Route path="configuracion" element={<AdminSettingsPage />} />
-              <Route path="*" element={<Navigate to="/admin" replace />} />
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route index element={<LandingPage />} />
+            <Route path="eventos" element={<Navigate to={{ pathname: '/', hash: 'eventos' }} replace />} />
+            <Route path="evento/:slug" element={<EventPage />} />
+            <Route element={<PublicLayout />}>
+              <Route path="redes" element={<SocialsPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
-          </Route>
-        </Routes>
+
+            <Route path="/admin/login" element={<AdminLoginPage />} />
+            <Route path="/admin" element={<RequireAuth />}>
+              <Route element={<AdminLayout />}>
+                <Route index element={<AdminDashboardPage />} />
+                <Route path="eventos" element={<AdminEventsPage />} />
+                <Route path="eventos/nuevo" element={<AdminEventEditorPage />} />
+                <Route path="eventos/:id" element={<AdminEventEditorPage />} />
+                <Route path="comentarios" element={<AdminCommentsPage />} />
+                <Route path="migrar-r2" element={<AdminMigrateR2Page />} />
+                <Route path="configuracion" element={<AdminSettingsPage />} />
+                <Route path="*" element={<Navigate to="/admin" replace />} />
+              </Route>
+            </Route>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </SiteSettingsProvider>
   )

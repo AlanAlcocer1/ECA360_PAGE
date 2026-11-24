@@ -14,11 +14,21 @@ import {
 } from '../lib/landingData'
 import './landing.css'
 
-function FotoCuadro({ src, aviso }) {
-  if (src) {
-    return <img className="foto" src={src} alt="" loading="lazy" />
-  }
-  return <div className="muestra-foto">{aviso}</div>
+function FotoCuadro({ src, fullSrc, aviso, eager = false }) {
+  if (!src) return <div className="muestra-foto">{aviso}</div>
+  return (
+    <img
+      className="foto"
+      src={src}
+      alt=""
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={eager ? 'high' : 'auto'}
+      onError={(e) => {
+        if (fullSrc && e.currentTarget.src !== fullSrc) e.currentTarget.src = fullSrc
+      }}
+    />
+  )
 }
 
 function LogoMark({ className = '' }) {
@@ -29,31 +39,24 @@ function LogoMark({ className = '' }) {
   return <span className={`marca-logo ${className}`}>ECA</span>
 }
 
-/** Pool del muro: fotos individuales de galería/carrusel; fallback a covers o muestra. */
-function buildMuroPiezas(photos, events) {
+/** Pool del muro: thumbs de galería; fallback a muestra estática. */
+function buildMuroPiezas(photos) {
   const fromGallery = (photos || [])
-    .filter((p) => p.url)
+    .filter((p) => p.thumb_url || p.url)
     .map((p) => ({
       titulo: p.title || 'Evento',
-      foto: mediaUrl(p.url),
+      foto: mediaUrl(p.thumb_url || p.url),
+      full: mediaUrl(p.url || p.thumb_url),
       muestra: false,
     }))
 
-  const covers = (events || [])
-    .filter((e) => e.cover_image)
-    .map((e) => ({
-      titulo: e.title,
-      foto: mediaUrl(e.cover_image),
-      muestra: false,
-    }))
-
-  const pool = fromGallery.length ? fromGallery : covers.length ? covers : EVENTOS_MUESTRA
-  const minNeeded = 24
+  const pool = fromGallery.length ? fromGallery : EVENTOS_MUESTRA
+  const minNeeded = 12
   const piezas = []
   while (piezas.length < minNeeded) {
     piezas.push(...pool)
   }
-  return piezas.slice(0, Math.max(minNeeded, pool.length))
+  return piezas.slice(0, Math.max(minNeeded, Math.min(pool.length, 16)))
 }
 
 export default function LandingPage() {
@@ -66,19 +69,14 @@ export default function LandingPage() {
   const grupos = useMemo(() => [...new Set(PAQUETES.map((p) => p.grupo))], [])
   const [primera, ...restoBlog] = BLOG_IDEAS
   const [muroPhotos, setMuroPhotos] = useState([])
-  const [muroEvents, setMuroEvents] = useState([])
   const [redesOpen, setRedesOpen] = useState(false)
   const openRedes = useCallback(() => setRedesOpen(true), [])
   const closeRedes = useCallback(() => setRedesOpen(false), [])
 
   useEffect(() => {
     eventsApi
-      .muralPhotos({ limit: 48, per_event: 10 })
+      .muralPhotos({ limit: 16, per_event: 4 })
       .then(({ data }) => setMuroPhotos(Array.isArray(data) ? data : []))
-      .catch(() => {})
-    eventsApi
-      .list({ page: 1, page_size: 24 })
-      .then(({ data }) => setMuroEvents(data.items || []))
       .catch(() => {})
   }, [])
 
@@ -91,15 +89,13 @@ export default function LandingPage() {
     return () => window.clearTimeout(t)
   }, [])
 
-  const muroPiezas = useMemo(
-    () => buildMuroPiezas(muroPhotos, muroEvents),
-    [muroPhotos, muroEvents],
-  )
+  const muroPiezas = useMemo(() => buildMuroPiezas(muroPhotos), [muroPhotos])
 
+  // 4 columnas × 4 fotos (+ clon para loop CSS) — menos DOM/red que el muro anterior
   const muroColumnas = useMemo(
     () =>
       Array.from({ length: 4 }, (_, c) => {
-        const piezas = Array.from({ length: 6 }, (_, i) => muroPiezas[(c * 3 + i) % muroPiezas.length])
+        const piezas = Array.from({ length: 4 }, (_, i) => muroPiezas[(c * 2 + i) % muroPiezas.length])
         return [...piezas, ...piezas]
       }),
     [muroPiezas],
@@ -130,7 +126,7 @@ export default function LandingPage() {
             <div className="columna" key={ci}>
               {col.map((e, i) => (
                 <div className="cuadro" key={`${ci}-${i}-${e.titulo}`}>
-                  <FotoCuadro src={e.foto} aviso={e.titulo} />
+                  <FotoCuadro src={e.foto} fullSrc={e.full} aviso={e.titulo} eager={ci < 2 && i < 2} />
                 </div>
               ))}
             </div>

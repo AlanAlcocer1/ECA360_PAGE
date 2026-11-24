@@ -37,8 +37,44 @@ def _block_image_urls(content: dict[str, Any] | None, block_type: str) -> list[s
     return urls
 
 
-def mural_photos(db: Session, *, limit: int = 48, per_event: int = 10) -> list[dict[str, str]]:
-    """Muestra variada de fotos de galería/carrusel de eventos publicados."""
+def _guess_thumbnail_url(url: str) -> Optional[str]:
+    """Deriva thumbnails/t_{stem}.webp desde images/{stem}.ext (R2 o /uploads)."""
+    if not url or "/thumbnails/" in url:
+        return None
+    marker = "/images/"
+    idx = url.rfind(marker)
+    if idx < 0:
+        return None
+    name = url[idx + len(marker) :].split("?", 1)[0]
+    if not name or "/" in name:
+        return None
+    stem = name.rsplit(".", 1)[0]
+    if not stem:
+        return None
+    return f"{url[:idx]}/thumbnails/t_{stem}.webp"
+
+
+def _thumbnail_map(db: Session, urls: list[str]) -> dict[str, str]:
+    """url → thumbnail_url (MediaFile o convención de path)."""
+    if not urls:
+        return {}
+    rows = (
+        db.query(MediaFile.url, MediaFile.thumbnail_url)
+        .filter(MediaFile.url.in_(urls), MediaFile.thumbnail_url.isnot(None))
+        .all()
+    )
+    mapping = {url: thumb for url, thumb in rows if thumb}
+    for url in urls:
+        if url in mapping:
+            continue
+        guessed = _guess_thumbnail_url(url)
+        if guessed:
+            mapping[url] = guessed
+    return mapping
+
+
+def mural_photos(db: Session, *, limit: int = 16, per_event: int = 4) -> list[dict[str, str]]:
+    """Muestra variada de fotos de galería/carrusel de eventos publicados (con thumbs)."""
     events = (
         db.query(Event)
         .options(joinedload(Event.blocks))
@@ -77,6 +113,10 @@ def mural_photos(db: Session, *, limit: int = 48, per_event: int = 10) -> list[d
             if bucket:
                 mixed.append(bucket.pop(0))
         buckets = [b for b in buckets if b]
+
+    thumbs = _thumbnail_map(db, [item["url"] for item in mixed])
+    for item in mixed:
+        item["thumb_url"] = thumbs.get(item["url"]) or item["url"]
     return mixed
 
 

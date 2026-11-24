@@ -122,11 +122,11 @@ def get_years(db: Session = Depends(get_db)):
 
 @router.get("/mural-photos")
 def get_mural_photos(
-    limit: int = Query(48, ge=6, le=120),
-    per_event: int = Query(10, ge=1, le=24),
+    limit: int = Query(16, ge=6, le=48),
+    per_event: int = Query(4, ge=1, le=12),
     db: Session = Depends(get_db),
 ):
-    """Fotos individuales (galería/carrusel) para el muro de la landing — no solo covers."""
+    """Fotos (preferir thumb) para el muro de la landing — no solo covers."""
     return event_service.mural_photos(db, limit=limit, per_event=per_event)
 
 
