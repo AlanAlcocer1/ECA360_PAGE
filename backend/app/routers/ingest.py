@@ -141,12 +141,22 @@ def pair_videos_with_posters(saved: list[dict]) -> tuple[list[dict], list[dict]]
 
 
 def attach_orphan_thumb_to_last_video(items: list[dict], image_url: str, image_alt: str) -> bool:
-    """Si llega solo un thumb y el último item es video sin poster, lo adjunta."""
-    if not items or not _is_thumb_name(image_alt):
+    """Si llega solo un thumb y el último item es video sin poster, lo adjunta.
+
+    Acepta nombres tipo thumb.jpg, o el mismo stem que el video (clip.mp4 + clip.jpg).
+    """
+    if not items:
         return False
     last = items[-1]
     if last.get("type") != "video" or last.get("poster"):
         return False
+
+    img_stem = _stem(image_alt)
+    video_stem = _stem(last.get("alt") or "")
+    same_stem = bool(img_stem and video_stem and img_stem == video_stem)
+    if not (_is_thumb_name(image_alt) or same_stem):
+        return False
+
     last["poster"] = image_url
     return True
 
