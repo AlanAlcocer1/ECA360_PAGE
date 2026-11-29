@@ -90,4 +90,16 @@ export const settingsApi = {
   update: (data) => api.put('/admin/settings', data),
 }
 
+export const importExportApi = {
+  export: () => api.get('/admin/export', { responseType: 'blob' }),
+  import: (file, mode = 'merge') => {
+    const form = new FormData()
+    form.append('file', file)
+    return api.post('/admin/import', form, {
+      params: { mode },
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+}
+
 export default api

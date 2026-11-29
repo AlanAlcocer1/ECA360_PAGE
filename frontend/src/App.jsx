@@ -17,6 +17,7 @@ const AdminEventEditorPage = lazy(() => import('./pages/admin/AdminEventEditorPa
 const AdminCommentsPage = lazy(() => import('./pages/admin/AdminCommentsPage'))
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
 const AdminMigrateR2Page = lazy(() => import('./pages/admin/AdminMigrateR2Page'))
+const AdminImportExportPage = lazy(() => import('./pages/admin/AdminImportExportPage'))
 
 function AppToaster() {
   const { settings } = useSiteSettings()
@@ -75,6 +76,7 @@ export default function App() {
                 <Route path="eventos/:id" element={<AdminEventEditorPage />} />
                 <Route path="comentarios" element={<AdminCommentsPage />} />
                 <Route path="migrar-r2" element={<AdminMigrateR2Page />} />
+                <Route path="importar-exportar" element={<AdminImportExportPage />} />
                 <Route path="configuracion" element={<AdminSettingsPage />} />
                 <Route path="*" element={<Navigate to="/admin" replace />} />
               </Route>

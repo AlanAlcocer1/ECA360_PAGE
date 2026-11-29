@@ -1,4 +1,8 @@
+import json
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, Query
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -6,6 +10,7 @@ from app.database import get_db
 from app.models import MediaFile
 from app.schemas import LoginRequest, LoginResponse, MediaOut, SiteSettings, SiteSettingsUpdate
 from app.services import site as site_service
+from app.services.import_export import build_export_payload, import_payload
 from app.services.r2_migrate import get_migration_job, migration_preview, start_migration_job
 from app.utils.auth import make_persistent_token, require_admin, verify_password
 from app.utils.media import save_upload
@@ -104,3 +109,40 @@ def migrate_r2_run(payload: MigrateR2Request, _: str = Depends(require_admin)):
     if not result.get("started"):
         raise HTTPException(status_code=409, detail=result.get("error") or "Migración en curso")
     return result
+
+
+@router.get("/admin/export")
+def export_content(db: Session = Depends(get_db), _: str = Depends(require_admin)):
+    """Descarga JSON con eventos, bloques, media_files, comentarios y site_config."""
+    payload = build_export_payload(db)
+    body = json.dumps(payload, ensure_ascii=False, indent=2)
+    filename = f"eca360-export-{datetime.utcnow().strftime('%Y%m%d')}.json"
+    return Response(
+        content=body.encode("utf-8"),
+        media_type="application/json; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.post("/admin/import")
+async def import_content(
+    file: UploadFile = File(...),
+    mode: str = Query("merge", description="Solo merge por slug/url"),
+    db: Session = Depends(get_db),
+    _: str = Depends(require_admin),
+):
+    """Importa JSON de export (metadatos/relaciones; media permanece en R2)."""
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="Archivo vacío")
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=400, detail=f"JSON inválido: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="El JSON debe ser un objeto")
+    try:
+        summary = import_payload(db, payload, mode=mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"success": True, **summary}
