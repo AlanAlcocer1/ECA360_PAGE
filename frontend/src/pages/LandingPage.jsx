@@ -133,6 +133,7 @@ export default function LandingPage() {
           ))}
         </div>
         <div className="envoltura">
+          <span className="saludo">Hola</span>
           <span className="eyebrow">Cabina de fotos · Plataforma 360</span>
           <h1>
             ¿Te imaginas esta noche <em>en tu evento?</em>
