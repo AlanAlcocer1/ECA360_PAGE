@@ -224,15 +224,6 @@
   padding-block: 130px 90px;
 }
 
-.landing-galeria .portada .saludo {
-  display: block;
-  font-family: var(--display);
-  font-style: italic;
-  font-size: clamp(1.4rem, 2.6vw, 2rem);
-  color: var(--rubi-vivo);
-  margin-bottom: 14px;
-}
-
 .landing-galeria .portada h1 {
   font-size: clamp(2.8rem, 7vw, 6rem);
   font-weight: 400;
