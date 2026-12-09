@@ -177,3 +177,10 @@
   background: color-mix(in srgb, var(--rubi-vivo) 35%, transparent);
   color: var(--marfil);
 }
+
+/* En celular el menú de esta página se oculta (la portada conserva su botón de opiniones) */
+@media (max-width: 760px) {
+  .landing-galeria.evento-vista .menu nav {
+    display: none;
+  }
+}
