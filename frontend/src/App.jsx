@@ -18,6 +18,9 @@ const AdminCommentsPage = lazy(() => import('./pages/admin/AdminCommentsPage'))
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
 const AdminMigrateR2Page = lazy(() => import('./pages/admin/AdminMigrateR2Page'))
 const AdminImportExportPage = lazy(() => import('./pages/admin/AdminImportExportPage'))
+const AdminContractsPage = lazy(() => import('./pages/admin/AdminContractsPage'))
+const AdminContractEditorPage = lazy(() => import('./pages/admin/AdminContractEditorPage'))
+const SignContractPage = lazy(() => import('./pages/SignContractPage'))
 
 function AppToaster() {
   const { settings } = useSiteSettings()
@@ -62,6 +65,7 @@ export default function App() {
             <Route index element={<LandingPage />} />
             <Route path="eventos" element={<Navigate to={{ pathname: '/', hash: 'eventos' }} replace />} />
             <Route path="evento/:slug" element={<EventPage />} />
+            <Route path="firmar/:token" element={<SignContractPage />} />
             <Route element={<PublicLayout />}>
               <Route path="redes" element={<SocialsPage />} />
               <Route path="*" element={<NotFoundPage />} />
@@ -75,6 +79,8 @@ export default function App() {
                 <Route path="eventos/nuevo" element={<AdminEventEditorPage />} />
                 <Route path="eventos/:id" element={<AdminEventEditorPage />} />
                 <Route path="comentarios" element={<AdminCommentsPage />} />
+                <Route path="contratos" element={<AdminContractsPage />} />
+                <Route path="contratos/:id" element={<AdminContractEditorPage />} />
                 <Route path="migrar-r2" element={<AdminMigrateR2Page />} />
                 <Route path="importar-exportar" element={<AdminImportExportPage />} />
                 <Route path="configuracion" element={<AdminSettingsPage />} />

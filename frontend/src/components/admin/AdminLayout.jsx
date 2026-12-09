@@ -8,6 +8,7 @@ import {
   ExternalLink,
   CloudUpload,
   ArrowLeftRight,
+  FileSignature,
 } from 'lucide-react'
 import { clearToken } from '../../lib/auth'
 import clsx from 'clsx'
@@ -16,6 +17,7 @@ const links = [
   { to: '/admin', end: true, label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/eventos', label: 'Eventos', icon: CalendarDays },
   { to: '/admin/comentarios', label: 'Comentarios', icon: MessageSquare },
+  { to: '/admin/contratos', label: 'Contratos', icon: FileSignature },
   { to: '/admin/migrar-r2', label: 'Migrar a R2', icon: CloudUpload },
   { to: '/admin/importar-exportar', label: 'Importar / Exportar', icon: ArrowLeftRight },
   { to: '/admin/configuracion', label: 'Configuración', icon: Settings },

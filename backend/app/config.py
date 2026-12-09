@@ -31,6 +31,26 @@ class Settings(BaseSettings):
     r2_endpoint: str = ""
     r2_public_base_url: str = ""
 
+    # Contratos / firma electrónica
+    # PDFs privados: NUNCA en /uploads (es público) ni en R2 público.
+    # Vacío → carpeta "contracts" junto a UPLOAD_DIR (en Docker: /data/contracts).
+    contracts_dir: str = ""
+    max_contract_size_mb: int = 25
+    contracts_timezone: str = "America/Merida"
+    # Resend (https://resend.com). Sin API key los correos no salen (se registra en log).
+    resend_api_key: str = ""
+    # Mientras el dominio no esté verificado en Resend, solo funciona onboarding@resend.dev
+    # y únicamente hacia el correo dueño de la cuenta de Resend.
+    resend_from: str = "ECA MID <onboarding@resend.dev>"
+
+    @property
+    def contracts_path(self) -> str:
+        from pathlib import Path
+
+        if self.contracts_dir:
+            return self.contracts_dir
+        return str(Path(self.upload_dir).resolve().parent / "contracts")
+
     @property
     def cors_origin_list(self) -> list[str]:
         origins = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
