@@ -110,3 +110,56 @@ class SiteConfig(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
     )
+
+
+class Contract(Base):
+    """Contrato PDF enviado a firma electrónica.
+
+    status: draft | sent | viewed | signed | cancelled
+    fields: [{id, type, page, x, y, w, h}] con x/y/w/h como fracción (0–1) de la página,
+    origen arriba-izquierda. type: signature | name | date | owner_signature | owner_name | owner_date
+    audit: [{at, action, ip, user_agent, detail}]
+    """
+
+    __tablename__ = "contracts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="draft", index=True)
+    signer_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    signer_email: Mapped[str] = mapped_column(String(255), nullable=False)
+    message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    original_path: Mapped[str] = mapped_column(String(500), nullable=False)
+    original_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    page_count: Mapped[int] = mapped_column(Integer, default=1)
+    fields: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    signed_path: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    signed_sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    signer_typed_name: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    signer_ip: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    signer_user_agent: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    audit: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    sent_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    viewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    signed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
+    )
+
+
+class ContractSettings(Base):
+    """Fila única: datos y firma guardada del dueño (ECA)."""
+
+    __tablename__ = "contract_settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_name: Mapped[str] = mapped_column(String(160), default="ECA MID")
+    notify_email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    # PNG en data URL (data:image/png;base64,...)
+    owner_signature: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
+    )

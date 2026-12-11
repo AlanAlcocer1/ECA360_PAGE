@@ -11,3 +11,4 @@ backend/*.db
 backend/uploads/
 backup-vps/
 frontend/dist/
+backend/contracts/

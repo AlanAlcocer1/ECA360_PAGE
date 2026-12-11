@@ -147,6 +147,36 @@ Contraseña por defecto de ejemplo: `eca360admin`
 2. Guardar el `token` en `localStorage` (`eca360_admin_token`)
 3. Enviar header `Authorization: Bearer <token>` en rutas protegidas
 
+## Contratos (firma electrónica)
+
+Alternativa propia a PandaDoc en `/admin/contratos`:
+
+1. **Mi firma**: guarda la firma de ECA, el nombre y el correo donde llegan los contratos firmados.
+2. **Nuevo contrato**: sube el PDF, datos del cliente y mensaje.
+3. Coloca campos sobre el PDF (firma / nombre / fecha del cliente y de ECA) y **Enviar a firmar**.
+4. El cliente recibe un correo con un enlace único `/firmar/{token}`, firma con el dedo o el mouse.
+5. Se genera el PDF final (firmas estampadas + hoja de auditoría con IP, dispositivo, historial y
+   SHA-256) y se envía por correo al cliente y a ECA. También se descarga desde el admin.
+
+Los PDFs se guardan en privado en `CONTRACTS_DIR` (por defecto `/data/contracts` en Docker, junto a
+`/data/uploads`); **nunca** en `/uploads` ni en R2 público. Los contratos firmados no se pueden borrar.
+
+Variables (Coolify → Environment):
+
+```env
+RESEND_API_KEY=re_...                       # https://resend.com/api-keys (permiso "Sending access")
+RESEND_FROM=ECA MID <contratos@eca360.com.mx>  # requiere dominio verificado en Resend
+```
+
+Mientras `eca360.com.mx` no esté verificado en Resend (Domains → Add domain → registros DNS en
+Cloudflare), solo funciona `RESEND_FROM=ECA MID <onboarding@resend.dev>` y únicamente envía al correo
+dueño de la cuenta de Resend.
+
+API: `GET/POST /admin/contracts`, `GET/PUT/DELETE /admin/contracts/{id}`,
+`POST /admin/contracts/{id}/send|cancel`, `GET /admin/contracts/{id}/original.pdf|signed.pdf`,
+`GET/PUT /admin/contracts/settings`; público: `GET /contracts/sign/{token}`,
+`GET /contracts/sign/{token}/document.pdf`, `POST /contracts/sign/{token}`.
+
 ## Bloques del constructor
 
 Hero, Título, Subtítulo, Párrafo, Imagen, Galería, Video local, Video YouTube, Carrusel multimedia, Dos columnas, Botón, Cita, Tabla, Lista, Separador, Espaciador.

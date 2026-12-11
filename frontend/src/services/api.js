@@ -90,6 +90,33 @@ export const settingsApi = {
   update: (data) => api.put('/admin/settings', data),
 }
 
+export const contractsApi = {
+  list: () => api.get('/admin/contracts'),
+  get: (id) => api.get(`/admin/contracts/${id}`),
+  create: ({ file, title, signer_name, signer_email, message }) => {
+    const form = new FormData()
+    form.append('file', file)
+    form.append('title', title)
+    form.append('signer_name', signer_name)
+    form.append('signer_email', signer_email)
+    form.append('message', message || '')
+    return api.post('/admin/contracts', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+  },
+  update: (id, data) => api.put(`/admin/contracts/${id}`, data),
+  send: (id) => api.post(`/admin/contracts/${id}/send`, { site_url: window.location.origin }),
+  cancel: (id) => api.post(`/admin/contracts/${id}/cancel`),
+  remove: (id) => api.delete(`/admin/contracts/${id}`),
+  originalPdf: (id) => api.get(`/admin/contracts/${id}/original.pdf`, { responseType: 'arraybuffer' }),
+  signedPdf: (id) => api.get(`/admin/contracts/${id}/signed.pdf`, { responseType: 'blob' }),
+  getSettings: () => api.get('/admin/contracts/settings'),
+  updateSettings: (data) => api.put('/admin/contracts/settings', data),
+  // Público (enlace del cliente)
+  publicGet: (token) => api.get(`/contracts/sign/${token}`),
+  publicPdf: (token) => api.get(`/contracts/sign/${token}/document.pdf`, { responseType: 'arraybuffer' }),
+  publicPdfUrl: (token) => `${API_URL}/contracts/sign/${token}/document.pdf`,
+  publicSign: (token, data) => api.post(`/contracts/sign/${token}`, data),
+}
+
 export const importExportApi = {
   export: () => api.get('/admin/export', { responseType: 'blob' }),
   import: (file, mode = 'merge') => {

@@ -10,6 +10,9 @@ export async function onRequest(context) {
   const target = new URL(suffix + incoming.search, API_ORIGIN)
 
   const headers = new Headers(context.request.headers)
+  // IP real del visitante (auditoría de firmas de contratos)
+  const clientIp = context.request.headers.get('cf-connecting-ip')
+  if (clientIp) headers.set('X-Client-IP', clientIp)
   headers.set('Host', new URL(API_ORIGIN).host)
   headers.delete('cf-connecting-ip')
   headers.delete('cf-ipcountry')

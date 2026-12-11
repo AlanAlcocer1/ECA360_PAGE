@@ -3,6 +3,7 @@ import { UserRound } from 'lucide-react'
 import { commentsApi } from '../../services/api'
 import Marquee from '../ui/Marquee'
 import StarRating from './StarRating'
+import { CONTACTO } from '../../lib/landingData'
 
 function CommentCard({ comment }) {
   const inner = (
@@ -58,19 +59,31 @@ export default function CommentsMarquee() {
     return { firstRow: pool.slice(0, mid), secondRow: pool.slice(mid) }
   }, [comments])
 
-  if (!loaded || comments.length === 0) return null
-
+  // La sección siempre se muestra: el menú y la portada llevan aquí (#opiniones).
   return (
-    <section id="voces" className="voces-marquee" aria-label="Comentarios de eventos">
+    <section id="opiniones" className="voces-marquee" aria-label="Lo que opinan de ECA">
       <div className="envoltura">
         <div className="cabecera">
           <div>
-            <span className="eyebrow">Voces</span>
-            <h2>Lo que dejan en cada evento</h2>
+            <span className="eyebrow">Opiniones</span>
+            <h2>Lo que opinan de ECA</h2>
+            <p className="cabecera-texto">
+              Familias, novias, quinceañeras y empresas que ya vivieron la experiencia nos cuentan cómo
+              les fue.
+            </p>
           </div>
+          <a
+            className="btn btn-principal"
+            href={CONTACTO.resenasFacebook}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver reseñas en Facebook
+          </a>
         </div>
       </div>
 
+      {loaded && comments.length > 0 ? (
       <div className="voces-marquee__rails">
         <Marquee pauseOnHover className="[--duration:36s]">
           {firstRow.map((c, i) => (
@@ -85,6 +98,7 @@ export default function CommentsMarquee() {
         <div className="voces-marquee__fade voces-marquee__fade--izq" aria-hidden />
         <div className="voces-marquee__fade voces-marquee__fade--der" aria-hidden />
       </div>
+      ) : null}
     </section>
   )
 }
