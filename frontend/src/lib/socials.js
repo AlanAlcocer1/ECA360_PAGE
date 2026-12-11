@@ -14,6 +14,13 @@ export const SOCIAL_LINKS = [
     color: '#1877F2',
   },
   {
+    id: 'tiktok',
+    label: 'TikTok',
+    handle: '@eca.mid3',
+    href: 'https://www.tiktok.com/@eca.mid3',
+    color: '#FE2C55',
+  },
+  {
     id: 'whatsapp',
     label: 'WhatsApp',
     handle: 'Cotiza tu evento',
@@ -23,7 +30,7 @@ export const SOCIAL_LINKS = [
   {
     id: 'linktree',
     label: 'Linktree',
-    handle: 'TikTok y más links',
+    handle: 'Todos nuestros links',
     href: 'https://tr.ee/Ua7oKdOllV',
     color: '#43E55E',
   },

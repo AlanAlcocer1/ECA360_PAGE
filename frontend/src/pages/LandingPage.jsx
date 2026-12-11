@@ -3,14 +3,19 @@ import {
   Building2,
   Camera,
   Check,
+  ChevronDown,
+  ChevronRight,
   Clock,
   CreditCard,
-  Download,
   MapPin,
+  Menu,
   MessageSquareQuote,
   Quote,
+  Rotate3d,
   Search,
+  Sparkles,
   Star,
+  X,
 } from 'lucide-react'
 import { useSeo } from '../hooks/useSeo'
 import { eventsApi, mediaUrl } from '../services/api'
@@ -48,6 +53,67 @@ function FotoCuadro({ src, fullSrc, aviso, eager = false }) {
   )
 }
 
+/**
+ * Lleva a una sección (#id) y llega exacto aunque arriba se sigan cargando cosas
+ * (imágenes diferidas, eventos, opiniones). Si el destino se mueve mientras bajamos,
+ * se vuelve a apuntar; si la persona toca o desliza, se cancela.
+ */
+/** Menú de arriba en celular: 'A' logo + ☰ · 'B' logo + enlaces cortos + ☰ · 'C' logo + ☰ y fila de accesos al bajar */
+const MENU_MOVIL = 'A'
+
+function irASeccion(id, { suave = true } = {}) {
+  const el = document.getElementById(id)
+  if (!el) return () => {}
+  if (window.location.hash !== `#${id}`) window.history.replaceState(null, '', `#${id}`)
+
+  const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const comportamiento = suave && !reducido ? 'smooth' : 'auto'
+  const apuntar = (b = comportamiento) => el.scrollIntoView({ behavior: b, block: 'start' })
+  const posicion = () => el.getBoundingClientRect().top + window.scrollY
+  const margen = () => parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0
+
+  apuntar()
+  let ultima = posicion()
+  let activo = true
+
+  const ro =
+    'ResizeObserver' in window
+      ? new ResizeObserver(() => {
+          if (!activo) return
+          const ahora = posicion()
+          if (Math.abs(ahora - ultima) > 2) {
+            ultima = ahora
+            apuntar()
+          }
+        })
+      : null
+  ro?.observe(document.body)
+
+  const ajusteFinal = () => {
+    if (!activo) return
+    if (Math.abs(el.getBoundingClientRect().top - margen()) > 3) apuntar('auto')
+  }
+  const cancelar = () => {
+    activo = false
+    ro?.disconnect()
+    window.removeEventListener('wheel', cancelar)
+    window.removeEventListener('touchstart', cancelar)
+    window.removeEventListener('scrollend', alTerminar)
+    window.clearTimeout(t1)
+    window.clearTimeout(t2)
+  }
+  const alTerminar = () => ajusteFinal()
+  window.addEventListener('wheel', cancelar, { passive: true })
+  window.addEventListener('touchstart', cancelar, { passive: true })
+  window.addEventListener('scrollend', alTerminar)
+  const t1 = window.setTimeout(ajusteFinal, 1500)
+  const t2 = window.setTimeout(() => {
+    ajusteFinal()
+    cancelar()
+  }, 2800)
+  return cancelar
+}
+
 function LogoMark({ className = '' }) {
   const { settings } = useSiteSettings()
   if (settings.logo_url) {
@@ -76,11 +142,100 @@ function buildMuroPiezas(photos) {
   return piezas.slice(0, Math.max(minNeeded, Math.min(pool.length, 16)))
 }
 
-/* ---------- Paquetes: pestañas + tarjetas con foto (sin precios) ---------- */
+/* ---------- Paquetes: pestañas tipo botón + tarjetas con foto (sin precios) ----------
+   En celular: las tarjetas van en carrusel horizontal (deslizar) y el detalle de cada
+   paquete se abre con "Ver qué incluye", para no tener que bajar tanto. */
+const ICONO_GRUPO = { fotos: Camera, 360: Rotate3d, estelar: Sparkles }
+
+function PaqueteCard({ p, grupo }) {
+  const [abierto, setAbierto] = useState(false)
+  return (
+    <article className={`pq-card${abierto ? ' abierto' : ''}`}>
+      <div className="pq-foto">
+        <img src={p.foto} alt={`Paquete ${p.nombre} de ECA`} loading="lazy" />
+        {p.sello ? <span className="pq-sello">{p.sello}</span> : null}
+      </div>
+      <div className="pq-cuerpo">
+        <span className="pq-serv">{grupo.nombre}</span>
+        <h3>{p.nombre}</h3>
+        <p className="pq-lema">{p.lema}</p>
+        <span className="pq-dur">
+          <Clock size={15} strokeWidth={2} aria-hidden />
+          {p.duracion}
+        </span>
+        <a
+          className="btn btn-principal pq-cot"
+          href={waUrl(
+            `Hola ECA, me interesa el paquete ${p.nombre} (${grupo.nombre}). ¿Me compartes los detalles para mi fecha?`,
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Cotizar {p.nombre}
+        </a>
+        <button
+          type="button"
+          className="pq-ver"
+          aria-expanded={abierto}
+          onClick={() => setAbierto((v) => !v)}
+        >
+          {abierto ? 'Ocultar detalles' : 'Ver qué incluye'}
+          <ChevronDown size={16} aria-hidden />
+        </button>
+        <div className="pq-detalle">
+          <p className="pq-base">{p.base}</p>
+          {p.listas.map((l, i) => (
+            <div key={i}>
+              {l.titulo ? <div className="pq-grupo">{l.titulo}</div> : <div style={{ height: 10 }} />}
+              <ul>
+                {l.items.map((it) => (
+                  <li key={it}>
+                    <Check size={16} strokeWidth={2.2} aria-hidden />
+                    {/* Texto fijo propio (no viene de usuarios) */}
+                    <span dangerouslySetInnerHTML={{ __html: it }} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </article>
+  )
+}
+
 function Paquetes() {
   const [grupoId, setGrupoId] = useState(GRUPOS_PAQUETES[0].id)
+  const [activa, setActiva] = useState(0)
   const tabsRef = useRef(null)
+  const carruselRef = useRef(null)
   const grupo = GRUPOS_PAQUETES.find((g) => g.id === grupoId)
+  const varios = grupo.paquetes.length > 1
+
+  // Al cambiar de servicio, el carrusel vuelve al primer paquete
+  useEffect(() => {
+    carruselRef.current?.scrollTo({ left: 0 })
+    setActiva(0)
+  }, [grupoId])
+
+  const paso = () => {
+    const el = carruselRef.current
+    const card = el?.querySelector('.pq-card')
+    if (!el || !card) return 0
+    const gap = parseFloat(window.getComputedStyle(el).columnGap) || 0
+    return card.offsetWidth + gap
+  }
+
+  const onScrollCarrusel = () => {
+    const el = carruselRef.current
+    const w = paso()
+    if (!el || !w) return
+    setActiva(Math.min(grupo.paquetes.length - 1, Math.round(el.scrollLeft / w)))
+  }
+
+  const irATarjeta = (i) => {
+    carruselRef.current?.scrollTo({ left: i * paso(), behavior: 'smooth' })
+  }
 
   const irA = (id) => {
     setGrupoId(id)
@@ -109,66 +264,64 @@ function Paquetes() {
           </div>
         </div>
 
+        <p className="pq-elige">Elige un servicio</p>
         <div className="pq-tabs" role="tablist" ref={tabsRef} onKeyDown={onKeyTabs}>
-          {GRUPOS_PAQUETES.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              role="tab"
-              className="pq-tab"
-              aria-selected={g.id === grupoId}
-              onClick={() => setGrupoId(g.id)}
-            >
-              {g.nombre}
-              <small>{g.sub}</small>
-            </button>
+          {GRUPOS_PAQUETES.map((g) => {
+            const Icono = ICONO_GRUPO[g.id] || Sparkles
+            return (
+              <button
+                key={g.id}
+                type="button"
+                role="tab"
+                className="pq-tab"
+                aria-selected={g.id === grupoId}
+                onClick={() => setGrupoId(g.id)}
+              >
+                <span className="pq-tab__ic">
+                  <Icono size={20} strokeWidth={1.8} aria-hidden />
+                </span>
+                <span className="pq-tab__txt">
+                  <b>{g.nombre}</b>
+                  <small>{g.sub}</small>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        {varios ? (
+          <p className="pq-desliza" aria-hidden>
+            Desliza para ver los {grupo.paquetes.length} paquetes
+            <ChevronRight size={15} />
+          </p>
+        ) : null}
+
+        <div
+          className={`pq-cards${varios ? '' : ' uno'}`}
+          role="tabpanel"
+          ref={carruselRef}
+          onScroll={onScrollCarrusel}
+        >
+          {grupo.paquetes.map((p) => (
+            <PaqueteCard key={`${grupo.id}-${p.nombre}`} p={p} grupo={grupo} />
           ))}
         </div>
 
-        <div className={`pq-cards${grupo.paquetes.length === 1 ? ' uno' : ''}`} role="tabpanel">
-          {grupo.paquetes.map((p) => (
-            <article className="pq-card" key={p.nombre}>
-              <div className="pq-foto">
-                <img src={p.foto} alt={`Paquete ${p.nombre} de ECA`} loading="lazy" />
-                {p.sello ? <span className="pq-sello">{p.sello}</span> : null}
-              </div>
-              <div className="pq-cuerpo">
-                <span className="pq-serv">{grupo.nombre}</span>
-                <h3>{p.nombre}</h3>
-                <p className="pq-lema">{p.lema}</p>
-                <span className="pq-dur">
-                  <Clock size={15} strokeWidth={2} aria-hidden />
-                  {p.duracion}
-                </span>
-                <a
-                  className="btn btn-principal pq-cot"
-                  href={waUrl(
-                    `Hola ECA, me interesa el paquete ${p.nombre} (${grupo.nombre}). ¿Me compartes los detalles para mi fecha?`,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Cotizar {p.nombre}
-                </a>
-                <p className="pq-base">{p.base}</p>
-                {p.listas.map((l, i) => (
-                  <div key={i}>
-                    {l.titulo ? <div className="pq-grupo">{l.titulo}</div> : <div style={{ height: 10 }} />}
-                    <ul>
-                      {l.items.map((it) => (
-                        <li key={it}>
-                          <Check size={16} strokeWidth={2.2} aria-hidden />
-                          {/* Texto fijo propio (no viene de usuarios) */}
-                          <span dangerouslySetInnerHTML={{ __html: it }} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
+        {varios ? (
+          <div className="pq-puntos">
+            {grupo.paquetes.map((p, i) => (
+              <button
+                key={p.nombre}
+                type="button"
+                className={i === activa ? 'activo' : ''}
+                aria-label={`Ver paquete ${p.nombre}`}
+                onClick={() => irATarjeta(i)}
+              >
+                <span>{p.nombre}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <div className="pq-guia">
           <h3>¿No sabes cuál elegir?</h3>
@@ -334,10 +487,7 @@ function Final() {
     return () => io.disconnect()
   }, [])
 
-  const redes = [
-    ...SOCIAL_LINKS.map((s) => ({ ...s, icon: <SocialIcon id={s.id} size={20} /> })),
-    { id: 'descargas', label: 'Descarga tus fotos', href: CONTACTO.descargas, icon: <Download size={20} /> },
-  ]
+  const redes = SOCIAL_LINKS.map((s) => ({ ...s, icon: <SocialIcon id={s.id} size={20} /> }))
 
   return (
     <footer className={`final${visto ? ' visto' : ''}`} id="redes" ref={ref}>
@@ -348,6 +498,7 @@ function Final() {
           <span className="anillo a3" />
           <span className="punto p1" />
           <span className="punto p2" />
+          <span className="halo" />
           <LogoMark className="orbita-logo" />
         </div>
         <h2 className="rev">
@@ -404,6 +555,36 @@ export default function LandingPage() {
   const [redesOpen, setRedesOpen] = useState(false)
   const openRedes = useCallback(() => setRedesOpen(true), [])
   const closeRedes = useCallback(() => setRedesOpen(false), [])
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const [conFondo, setConFondo] = useState(false)
+
+  // Menú fijo en celular: toma fondo al bajar
+  useEffect(() => {
+    const alBajar = () => setConFondo(window.scrollY > 40)
+    alBajar()
+    window.addEventListener('scroll', alBajar, { passive: true })
+    return () => window.removeEventListener('scroll', alBajar)
+  }, [])
+
+  useEffect(() => {
+    if (!menuAbierto) return undefined
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMenuAbierto(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuAbierto])
+
+  // Todos los enlaces internos (#seccion) llegan exacto, aunque haya carga diferida
+  const onClickEnlace = useCallback((e) => {
+    const a = e.target.closest?.('a[href^="#"]')
+    if (!a) return
+    const id = a.getAttribute('href').slice(1)
+    if (!id || !document.getElementById(id)) return
+    e.preventDefault()
+    setMenuAbierto(false)
+    irASeccion(id)
+  }, [])
 
   useEffect(() => {
     eventsApi
@@ -414,11 +595,15 @@ export default function LandingPage() {
 
   useEffect(() => {
     const id = window.location.hash.replace(/^#/, '')
-    if (!id) return
+    if (!id) return undefined
+    let cancelar = () => {}
     const t = window.setTimeout(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      cancelar = irASeccion(id)
     }, 80)
-    return () => window.clearTimeout(t)
+    return () => {
+      window.clearTimeout(t)
+      cancelar()
+    }
   }, [])
 
   const muroPiezas = useMemo(() => buildMuroPiezas(muroPhotos), [muroPhotos])
@@ -434,8 +619,8 @@ export default function LandingPage() {
   )
 
   return (
-    <div className="landing-galeria">
-      <header className="menu">
+    <div className="landing-galeria" onClick={onClickEnlace}>
+      <header className={`menu menu--${MENU_MOVIL}${conFondo ? ' con-fondo' : ''}${menuAbierto ? ' abierto' : ''}`}>
         <div className="envoltura">
           <a className="marca" href="#inicio">
             <LogoMark />
@@ -450,11 +635,68 @@ export default function LandingPage() {
             </button>
             <a className="nav-opina" href="#opiniones">
               <MessageSquareQuote size={15} aria-hidden />
-              Lo que opinan de ECA
+              <span className="nav-opina__largo">Lo que opinan de ECA</span>
+              <span className="nav-opina__corto">Opiniones</span>
             </a>
+            <button
+              type="button"
+              className="nav-hamb"
+              aria-expanded={menuAbierto}
+              aria-controls="menu-movil"
+              aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
+              onClick={() => setMenuAbierto((v) => !v)}
+            >
+              {menuAbierto ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
+            </button>
           </nav>
         </div>
+        {MENU_MOVIL === 'C' ? (
+          <div className="menu-chips" inert={!conFondo || menuAbierto}>
+            <a href="#eventos">Eventos</a>
+            <a href="#paquetes">Paquetes</a>
+            <a href="#opiniones">Opiniones</a>
+            <a href="#ayuda">Ayuda</a>
+            <button type="button" onClick={openRedes}>
+              Redes
+            </button>
+          </div>
+        ) : null}
+        <div className="menu-movil" id="menu-movil" role="navigation" aria-label="Menú" inert={!menuAbierto}>
+          <a href="#eventos">
+            Eventos <ChevronRight size={18} aria-hidden />
+          </a>
+          <a href="#paquetes">
+            Paquetes <ChevronRight size={18} aria-hidden />
+          </a>
+          <a href="#ayuda">
+            Ayuda <ChevronRight size={18} aria-hidden />
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setMenuAbierto(false)
+              openRedes()
+            }}
+          >
+            Redes <ChevronRight size={18} aria-hidden />
+          </button>
+          <a href="#opiniones" className="menu-movil__opina">
+            <MessageSquareQuote size={17} aria-hidden />
+            Lo que opinan de ECA
+          </a>
+          <a
+            className="btn btn-principal menu-movil__wa"
+            href={waUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Cotiza por WhatsApp
+          </a>
+        </div>
       </header>
+      {menuAbierto ? (
+        <div className="menu-velo" aria-hidden onClick={() => setMenuAbierto(false)} />
+      ) : null}
 
       <section className="portada" id="inicio">
         <div className="muro" aria-hidden="true">
@@ -512,7 +754,7 @@ export default function LandingPage() {
               Más en Instagram
             </a>
           </div>
-          <EventsBrowse tone="dark" />
+          <EventsBrowse tone="dark" pageSize={4} loadMode="button" />
         </div>
       </section>
 
