@@ -167,7 +167,11 @@ export default function EventPage() {
               )}
 
               <div style={{ marginTop: event.blocks?.some((b) => b.type === 'hero') ? 0 : 48 }}>
-                <BlockRenderer blocks={event.blocks || []} />
+                <BlockRenderer
+                  blocks={event.blocks || []}
+                  eventTitle={event.title}
+                  eventSubtitle={event.event_date ? formatDate(event.event_date) : undefined}
+                />
                 <div style={{ marginTop: 64 }}>
                   <CommentsSection eventId={event.id} />
                 </div>
