@@ -1437,3 +1437,584 @@
     transform: none;
   }
 }
+
+/* =====================================================================
+   Ajustes celular (11 dic 2026): menú hamburguesa, llegada exacta a
+   secciones, eventos con "Ver más", paquetes en carrusel, órbita final
+   más viva y TikTok en redes.
+   ===================================================================== */
+
+/* ---------- Menú ---------- */
+.landing-galeria .menu {
+  z-index: 50;
+}
+.landing-galeria .nav-hamb,
+.landing-galeria .menu-movil,
+.landing-galeria .nav-opina__corto {
+  display: none;
+}
+.landing-galeria .menu-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: rgba(0, 0, 0, 0.55);
+  animation: landing-aparece 0.25s ease-out;
+}
+@keyframes landing-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .landing-galeria .menu {
+    position: fixed;
+    transition:
+      background 0.3s,
+      box-shadow 0.3s;
+  }
+  .landing-galeria .menu.con-fondo,
+  .landing-galeria .menu.abierto {
+    background: rgba(14, 14, 16, 0.9);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 var(--linea);
+  }
+  .landing-galeria .menu .envoltura {
+    padding-block: 12px;
+  }
+  .landing-galeria .menu .marca-logo,
+  .landing-galeria .menu .marca img {
+    width: 42px;
+    height: 42px;
+  }
+  .landing-galeria .menu nav {
+    gap: 10px;
+  }
+  .landing-galeria .menu nav a.nav-opina {
+    min-height: 42px;
+    padding: 0 14px;
+    letter-spacing: 0.12em;
+  }
+  .landing-galeria .nav-opina__largo {
+    display: none;
+  }
+  .landing-galeria .menu nav a.nav-opina .nav-opina__corto {
+    display: inline;
+  }
+  .landing-galeria .nav-hamb {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(246, 241, 236, 0.28);
+    background: rgba(14, 14, 16, 0.55);
+    color: var(--marfil);
+    cursor: pointer;
+  }
+  .landing-galeria .menu.abierto .nav-hamb {
+    background: var(--rubi);
+    border-color: var(--rubi);
+  }
+  .landing-galeria .menu-movil {
+    display: flex;
+    flex-direction: column;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    padding: 0 clamp(16px, 4vw, 40px);
+    transition:
+      max-height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.25s,
+      padding 0.4s;
+  }
+  .landing-galeria .menu.abierto .menu-movil {
+    max-height: 520px;
+    opacity: 1;
+    padding-block: 4px 22px;
+  }
+  .landing-galeria .menu-movil > a:not(.btn),
+  .landing-galeria .menu-movil > button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--linea);
+    background: none;
+    color: var(--marfil);
+    font: 400 1.55rem/1 var(--display);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .landing-galeria .menu-movil > a:not(.btn) svg,
+  .landing-galeria .menu-movil > button svg {
+    color: var(--plata);
+  }
+  .landing-galeria .menu-movil > a.menu-movil__opina {
+    justify-content: flex-start;
+    color: var(--marfil);
+  }
+  .landing-galeria .menu-movil > a.menu-movil__opina svg {
+    color: #e8c46a;
+  }
+  .landing-galeria .menu-movil__wa {
+    justify-content: center;
+    margin-top: 20px;
+    min-height: 52px;
+    border-radius: 999px;
+  }
+
+  /* Llegada a secciones con el menú fijo encima */
+  .landing-galeria #opiniones {
+    scroll-margin-top: 24px;
+  }
+}
+
+/* ---------- Eventos: 4 y "Ver más" ---------- */
+@media (min-width: 1024px) {
+  .landing-galeria .events-browse--dark .events-browse__grid--paginado {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.landing-galeria .events-browse__mas {
+  display: flex;
+  justify-content: center;
+  margin-top: 34px;
+}
+.landing-galeria .events-browse__mas-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 34px;
+  border: 1px solid rgba(226, 56, 79, 0.6);
+  border-radius: 999px;
+  background: rgba(177, 18, 38, 0.14);
+  color: var(--marfil);
+  font: 500 0.74rem/1 var(--texto);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.landing-galeria .events-browse__mas-btn:hover {
+  background: rgba(177, 18, 38, 0.32);
+  border-color: var(--rubi-vivo);
+}
+
+/* ---------- Paquetes: pestañas tipo botón ---------- */
+.landing-galeria .pq-elige {
+  margin: 0 0 14px;
+  font: 500 0.68rem/1 var(--texto);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--rubi-vivo);
+}
+.landing-galeria .pq-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 30px;
+  border-bottom: 0;
+  scroll-margin-top: 24px;
+}
+.landing-galeria .pq-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 78px;
+  margin: 0;
+  padding: 16px 18px;
+  text-align: left;
+  border: 1px solid rgba(246, 241, 236, 0.22);
+  border-radius: 16px;
+  background: rgba(246, 241, 236, 0.04);
+  color: var(--marfil);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s,
+    transform 0.2s;
+}
+.landing-galeria .pq-tab:hover {
+  border-color: rgba(226, 56, 79, 0.6);
+}
+.landing-galeria .pq-tab:active {
+  transform: scale(0.97);
+}
+.landing-galeria .pq-tab[aria-selected='true'] {
+  background: linear-gradient(135deg, var(--rubi), #7a0b1a);
+  border-color: var(--rubi-vivo);
+  box-shadow: 0 16px 36px -16px rgba(226, 56, 79, 0.8);
+}
+.landing-galeria .pq-tab__ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 56, 79, 0.4);
+  background: rgba(177, 18, 38, 0.18);
+  color: var(--rubi-vivo);
+}
+.landing-galeria .pq-tab[aria-selected='true'] .pq-tab__ic {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--marfil);
+}
+.landing-galeria .pq-tab__txt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.landing-galeria .pq-tab__txt b {
+  font: 400 clamp(1.25rem, 2.2vw, 1.6rem) / 1.05 var(--display);
+}
+.landing-galeria .pq-tab small {
+  margin: 0;
+  font: 500 0.6rem/1.25 var(--texto);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--plata);
+  vertical-align: baseline;
+}
+.landing-galeria .pq-tab[aria-selected='true'] small {
+  color: rgba(246, 241, 236, 0.82);
+}
+.landing-galeria .pq-ver,
+.landing-galeria .pq-desliza,
+.landing-galeria .pq-puntos {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .landing-galeria .pq-tabs {
+    gap: 8px;
+    margin-bottom: 22px;
+    scroll-margin-top: 96px;
+  }
+  .landing-galeria .pq-tab {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 9px;
+    min-height: 0;
+    padding: 14px 6px 13px;
+    text-align: center;
+    border-radius: 14px;
+  }
+  .landing-galeria .pq-tab__ic {
+    width: 42px;
+    height: 42px;
+  }
+  .landing-galeria .pq-tab__txt {
+    align-items: center;
+    gap: 5px;
+  }
+  .landing-galeria .pq-tab__txt b {
+    font-size: 1.08rem;
+    line-height: 1.05;
+  }
+  .landing-galeria .pq-tab small {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* ---------- Paquetes: carrusel deslizable en celular ---------- */
+@media (max-width: 900px) {
+  .landing-galeria .pq-cards {
+    display: flex;
+    gap: 14px;
+    max-width: none;
+    align-items: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * clamp(16px, 4vw, 40px));
+    padding: 0 clamp(16px, 4vw, 40px) 6px;
+    scroll-padding-inline: clamp(16px, 4vw, 40px);
+  }
+  .landing-galeria .pq-cards::-webkit-scrollbar {
+    display: none;
+  }
+  .landing-galeria .pq-card {
+    flex: 0 0 min(84%, 400px);
+    scroll-snap-align: start;
+  }
+  .landing-galeria .pq-cards.uno .pq-card {
+    flex-basis: 100%;
+  }
+  .landing-galeria .pq-card:hover {
+    transform: none;
+  }
+  .landing-galeria .pq-foto,
+  .landing-galeria .pq-cards.uno .pq-foto {
+    aspect-ratio: 16 / 10;
+  }
+  .landing-galeria .pq-cuerpo,
+  .landing-galeria .pq-cards.uno .pq-cuerpo {
+    padding: 0 18px 18px;
+    margin-top: -40px;
+  }
+  .landing-galeria .pq-card h3 {
+    font-size: 2.1rem;
+  }
+  .landing-galeria .pq-lema {
+    min-height: 0;
+    margin-bottom: 12px;
+  }
+  .landing-galeria .pq-dur {
+    margin-bottom: 14px;
+  }
+  .landing-galeria .pq-cot {
+    margin-bottom: 10px;
+  }
+  .landing-galeria .pq-ver {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--linea);
+    border-radius: 999px;
+    background: rgba(246, 241, 236, 0.03);
+    color: var(--marfil);
+    font: 500 0.72rem/1 var(--texto);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .landing-galeria .pq-ver svg {
+    color: var(--rubi-vivo);
+    transition: transform 0.3s;
+  }
+  .landing-galeria .pq-card.abierto .pq-ver svg {
+    transform: rotate(180deg);
+  }
+  .landing-galeria .pq-detalle {
+    display: none;
+  }
+  .landing-galeria .pq-card.abierto .pq-detalle {
+    display: block;
+    padding-top: 16px;
+    animation: landing-aparece 0.35s ease-out;
+  }
+  .landing-galeria .pq-desliza {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: -6px 0 14px;
+    font-size: 0.78rem;
+    color: var(--plata);
+  }
+  .landing-galeria .pq-desliza svg {
+    color: var(--rubi-vivo);
+    animation: landing-empuja 1.6s ease-in-out infinite;
+  }
+  .landing-galeria .pq-puntos {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .landing-galeria .pq-puntos button {
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--linea);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--plata);
+    font: 500 0.62rem/1 var(--texto);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .landing-galeria .pq-puntos button.activo {
+    background: var(--rubi);
+    border-color: var(--rubi);
+    color: var(--marfil);
+  }
+  .landing-galeria .pq-guia {
+    margin-top: 36px;
+  }
+}
+@keyframes landing-empuja {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+/* ---------- Final: órbita más visible y siempre en movimiento ---------- */
+.landing-galeria .a1 {
+  -webkit-mask: radial-gradient(circle, transparent 61%, #000 62%, #000 67%, transparent 68%);
+  mask: radial-gradient(circle, transparent 61%, #000 62%, #000 67%, transparent 68%);
+  will-change: transform;
+}
+.landing-galeria .a2 {
+  border-top-color: rgba(226, 56, 79, 0.7);
+  animation: landing-gira 9s linear infinite;
+  will-change: transform;
+}
+.landing-galeria .halo {
+  position: absolute;
+  inset: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226, 56, 79, 0.45), transparent 68%);
+  animation: landing-latido 3.2s ease-in-out infinite;
+  z-index: 0;
+}
+.landing-galeria .orbita .orbita-logo {
+  animation: landing-brillo 3.2s ease-in-out infinite;
+}
+.landing-galeria .punto {
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  will-change: transform;
+}
+@keyframes landing-latido {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+@keyframes landing-brillo {
+  0%,
+  100% {
+    box-shadow: 0 0 28px rgba(226, 56, 79, 0.35);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 56px rgba(226, 56, 79, 0.7);
+    transform: scale(1.04);
+  }
+}
+@media (max-width: 760px) {
+  .landing-galeria .redes {
+    gap: 12px;
+  }
+  .landing-galeria .red {
+    width: 50px;
+    height: 50px;
+  }
+}
+/* Con "reducir movimiento" activado en el teléfono, la órbita sigue girando, solo más lento */
+@media (prefers-reduced-motion: reduce) {
+  .landing-galeria .a1 {
+    animation: landing-gira 10s linear infinite;
+  }
+  .landing-galeria .halo,
+  .landing-galeria .orbita .orbita-logo {
+    animation: landing-latido 6s ease-in-out infinite;
+  }
+  .landing-galeria .orbita .orbita-logo {
+    animation-name: landing-brillo;
+  }
+}
+
+/* ---------- Portada: más aire entre botones y el aviso de opiniones ---------- */
+.landing-galeria .chip-opina {
+  margin-top: clamp(46px, 5vw, 60px);
+}
+@media (max-width: 760px) {
+  .landing-galeria .portada .envoltura {
+    padding-block: 120px 80px;
+  }
+  .landing-galeria .portada p {
+    margin: 22px 0 34px;
+  }
+}
+
+/* ---------- Menú celular: variantes A / B / C ---------- */
+.landing-galeria .menu-chips {
+  display: none;
+}
+@media (max-width: 760px) {
+  /* En las 3 variantes se quita el botón "Opiniones" de arriba (queda dentro del menú) */
+  .landing-galeria .menu nav a.nav-opina {
+    display: none;
+  }
+
+  /* B: enlaces cortos visibles junto al ☰ */
+  .landing-galeria .menu--B .marca-nombre {
+    display: none;
+  }
+  .landing-galeria .menu--B nav {
+    gap: 14px;
+  }
+  .landing-galeria .menu--B nav a.nav-link {
+    display: inline;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    color: var(--marfil);
+  }
+
+  /* C: fila de accesos que aparece al bajar */
+  .landing-galeria .menu--C .menu-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 clamp(16px, 4vw, 40px);
+    max-height: 0;
+    opacity: 0;
+    transition:
+      max-height 0.35s,
+      opacity 0.25s,
+      padding 0.35s;
+  }
+  .landing-galeria .menu--C .menu-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .landing-galeria .menu--C.con-fondo:not(.abierto) .menu-chips {
+    max-height: 60px;
+    opacity: 1;
+    padding-bottom: 12px;
+  }
+  .landing-galeria .menu-chips a,
+  .landing-galeria .menu-chips button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--linea);
+    border-radius: 999px;
+    background: rgba(246, 241, 236, 0.04);
+    color: var(--marfil);
+    font: 500 0.62rem/1 var(--texto);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+  }
+}
