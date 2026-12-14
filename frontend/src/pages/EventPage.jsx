@@ -68,12 +68,15 @@ export default function EventPage() {
   )
   useEffect(() => {
     if (!hasIngestCarousel) return undefined
-    const id = setInterval(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'hidden') return
       eventsApi
         .getBySlug(slug)
         .then(({ data }) => setEvent(data))
         .catch(() => {})
-    }, 8000)
+    }
+    // Antes cada 8s bajaba el evento completo (todos los blocks/URLs). Más espaciado + pausa si la pestaña no está visible.
+    const id = setInterval(refresh, 20000)
     return () => clearInterval(id)
   }, [slug, hasIngestCarousel])
 
@@ -167,7 +170,11 @@ export default function EventPage() {
               )}
 
               <div style={{ marginTop: event.blocks?.some((b) => b.type === 'hero') ? 0 : 48 }}>
-                <BlockRenderer blocks={event.blocks || []} />
+                <BlockRenderer
+                  blocks={event.blocks || []}
+                  eventTitle={event.title}
+                  eventSubtitle={event.event_date ? formatDate(event.event_date) : undefined}
+                />
                 <div style={{ marginTop: 64 }}>
                   <CommentsSection eventId={event.id} />
                 </div>

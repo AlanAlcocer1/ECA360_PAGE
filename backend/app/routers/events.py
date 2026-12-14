@@ -17,7 +17,7 @@ from app.utils.auth import require_admin
 router = APIRouter(prefix="/events", tags=["events"])
 
 
-def _to_list_item(db: Session, e) -> EventListItem:
+def _to_list_item(e, comments_count: int = 0) -> EventListItem:
     return EventListItem(
         id=e.id,
         title=e.title,
@@ -31,12 +31,18 @@ def _to_list_item(db: Session, e) -> EventListItem:
         year=e.year,
         created_at=e.created_at,
         updated_at=e.updated_at,
-        comments_count=event_service.comments_count(db, e.id),
+        comments_count=comments_count,
     )
 
 
+def _list_items(db: Session, events) -> list[EventListItem]:
+    counts = event_service.comments_counts_map(db, [e.id for e in events])
+    return [_to_list_item(e, counts.get(e.id, 0)) for e in events]
+
+
 def _to_out(db: Session, e) -> EventOut:
-    item = _to_list_item(db, e)
+    count = event_service.comments_count(db, e.id)
+    item = _to_list_item(e, count)
     return EventOut(
         **item.model_dump(),
         seo_title=e.seo_title,
@@ -71,7 +77,7 @@ def get_events(
         published_only=published_only,
     )
     return EventPaginated(
-        items=[_to_list_item(db, e) for e in items],
+        items=_list_items(db, items),
         total=total,
         page=page,
         page_size=page_size,
@@ -93,7 +99,7 @@ def admin_list_events(
         db, page=page, page_size=page_size, search=search, year=year, status=status, published_only=False
     )
     return EventPaginated(
-        items=[_to_list_item(db, e) for e in items],
+        items=_list_items(db, items),
         total=total,
         page=page,
         page_size=page_size,
@@ -140,11 +146,12 @@ def get_by_slug(slug: str, db: Session = Depends(get_db)):
 
 @router.get("/slug/{slug}/related", response_model=list[EventListItem])
 def get_related(slug: str, db: Session = Depends(get_db)):
-    event = event_service.get_event_by_slug(db, slug, published_only=True)
+    # Sin blocks: solo hace falta id/template para armar relacionados.
+    event = event_service.get_event_by_slug(db, slug, published_only=True, with_blocks=False)
     if not event:
         raise HTTPException(404, "Evento no encontrado")
     related = event_service.related_events(db, event)
-    return [_to_list_item(db, e) for e in related]
+    return _list_items(db, related)
 
 
 @router.get("/admin/stats", response_model=DashboardStats)

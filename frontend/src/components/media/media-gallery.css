@@ -1,0 +1,675 @@
+/* Galería de evento (visor de fotos) — ECA MID
+   Cuadrícula ordenada + sets; visor aparte para una foto.
+   Tema "noche" (igual que la página de evento) y "marfil" (claro). */
+
+.mg {
+  --mg-fondo: #0e0e10;
+  --mg-panel: #141317;
+  --mg-celda: #1c1b20;
+  --mg-texto: #f6f1ec;
+  --mg-suave: #a9a7ad;
+  --mg-linea: rgba(184, 184, 188, 0.16);
+  --mg-hover: rgba(246, 241, 236, 0.06);
+  --mg-rubi: #b11226;
+  --mg-rubi-vivo: #e2384f;
+  --mg-visor: #070708;
+  --mg-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --mg-sans: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  background: var(--mg-fondo);
+  color: var(--mg-texto);
+  font-family: var(--mg-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mg[data-tema='marfil'] {
+  --mg-fondo: #f6f1ec;
+  --mg-panel: #efe8e0;
+  --mg-celda: #e8e0d6;
+  --mg-texto: #1b1718;
+  --mg-suave: #6f6765;
+  --mg-linea: rgba(27, 23, 24, 0.12);
+  --mg-hover: rgba(27, 23, 24, 0.05);
+  --mg-visor: #0e0e10;
+}
+
+.mg *,
+.mg *::before,
+.mg *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.mg button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mg button:focus-visible {
+  outline: 2px solid var(--mg-rubi-vivo);
+  outline-offset: 2px;
+}
+
+/* ---------- Columna lateral (solo PC / tablet horizontal) ---------- */
+.mg-lado {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .mg-lado {
+    display: flex;
+    flex-direction: column;
+    width: 290px;
+    flex: none;
+    background: var(--mg-panel);
+    border-right: 1px solid var(--mg-linea);
+    overflow-y: auto;
+  }
+}
+
+.mg-portada {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--mg-celda);
+}
+
+.mg-portada img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mg-evento {
+  padding: 22px 24px 6px;
+}
+
+.mg-evento h2 {
+  margin: 0;
+  font-family: var(--mg-display);
+  font-weight: 500;
+  font-size: 1.9rem;
+  line-height: 1.05;
+}
+
+.mg-evento p {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--mg-suave);
+}
+
+.mg-rotulo {
+  margin: 22px 24px 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mg-suave);
+}
+
+.mg-sets {
+  display: flex;
+  flex-direction: column;
+}
+
+.mg-sets button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  text-align: left;
+  font-size: 0.92rem;
+  border-left: 3px solid transparent;
+  transition: background 0.2s;
+}
+
+.mg-sets button:hover {
+  background: var(--mg-hover);
+}
+
+.mg-sets button[aria-pressed='true'] {
+  background: var(--mg-hover);
+  border-left-color: var(--mg-rubi);
+  font-weight: 600;
+}
+
+.mg-num {
+  font-size: 0.78rem;
+  color: var(--mg-suave);
+  font-weight: 400;
+}
+
+.mg-firma {
+  margin: auto 24px 20px;
+  padding-top: 28px;
+  font-size: 0.72rem;
+  color: var(--mg-suave);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Zona principal ---------- */
+.mg-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.mg-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+  border-bottom: 1px solid var(--mg-linea);
+  flex: none;
+}
+
+.mg-barra-txt {
+  flex: 1;
+}
+
+.mg-barra-evento {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--mg-suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mg-barra h3 {
+  margin: 1px 0 0;
+  font-family: var(--mg-display);
+  font-weight: 500;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mg-barra h3 span {
+  font-family: var(--mg-sans);
+  font-size: 0.8rem;
+  color: var(--mg-suave);
+}
+
+@media (min-width: 900px) {
+  .mg-barra {
+    padding: 18px 32px;
+  }
+  .mg-barra .mg-icono {
+    order: 3;
+  }
+  .mg-barra-txt {
+    order: 1;
+  }
+  .mg-btn-linea {
+    order: 2;
+  }
+  .mg-barra-evento {
+    display: none;
+  }
+  .mg-barra h3 {
+    font-size: 1.7rem;
+  }
+}
+
+.mg-icono {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.mg-icono:hover {
+  background: var(--mg-hover);
+}
+
+.mg-btn-linea {
+  flex: none;
+  padding: 9px 16px;
+  border: 1px solid var(--mg-linea) !important;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.mg-btn-linea:hover {
+  border-color: var(--mg-suave) !important;
+}
+
+.mg-btn-rubi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--mg-rubi) !important;
+  color: #fff !important;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.mg-btn-rubi:hover {
+  background: #8e0e1e !important;
+}
+
+.mg-btn-rubi:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mg-btn-suave {
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--mg-hover) !important;
+  font-size: 0.78rem;
+}
+
+/* Pestañas de sets en celular */
+.mg-chips {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+  border-bottom: 1px solid var(--mg-linea);
+}
+
+.mg-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.mg-chips button {
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--mg-linea) !important;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.mg-chips button span {
+  margin-left: 4px;
+  color: var(--mg-suave);
+  font-size: 0.72rem;
+}
+
+.mg-chips button[aria-pressed='true'] {
+  background: var(--mg-texto) !important;
+  color: var(--mg-fondo) !important;
+  border-color: var(--mg-texto) !important;
+  font-weight: 600;
+}
+
+.mg-chips button[aria-pressed='true'] span {
+  color: inherit;
+  opacity: 0.6;
+}
+
+@media (min-width: 900px) {
+  .mg-chips {
+    display: none;
+  }
+}
+
+/* ---------- Cuadrícula ---------- */
+.mg-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 4px calc(24px + env(safe-area-inset-bottom));
+}
+
+.mg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+@media (min-width: 560px) {
+  .mg-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .mg-scroll {
+    padding: 26px 32px 40px;
+  }
+  .mg-grid {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 18px;
+  }
+}
+
+.mg-celda {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--mg-celda) !important;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mg-celda img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.2s;
+}
+
+/* Tiras (verticales): completas dentro del cuadro también en celular */
+.mg-celda.is-alta {
+  padding: 6% !important;
+}
+
+.mg-celda.is-alta img {
+  object-fit: contain;
+}
+
+/* En PC: foto completa dentro del cuadro, como álbum profesional */
+@media (min-width: 900px) {
+  .mg-celda {
+    padding: 10% !important;
+  }
+  .mg-celda img {
+    object-fit: contain;
+  }
+  .mg-celda:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+.mg-celda.is-on img {
+  opacity: 0.55;
+}
+
+.mg-celda.is-on {
+  box-shadow: inset 0 0 0 3px var(--mg-rubi);
+}
+
+.mg-celda.is-flash {
+  animation: mg-flash 1.6s ease;
+}
+
+@keyframes mg-flash {
+  0%,
+  60% {
+    box-shadow: inset 0 0 0 3px var(--mg-rubi-vivo);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+}
+
+.mg-play {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}
+
+.mg-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+
+.mg-celda.is-on .mg-check {
+  background: var(--mg-rubi);
+  border-color: var(--mg-rubi);
+}
+
+.mg-fin {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--mg-suave);
+}
+
+/* Barra de acciones en modo selección */
+.mg-acciones {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mg-linea);
+  background: var(--mg-panel);
+}
+
+.mg-acciones > div {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- Visor de una foto ---------- */
+.mg-visor {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  background: var(--mg-visor);
+  color: #f6f1ec;
+}
+
+.mg-visor-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+  flex: none;
+}
+
+.mg-visor-barra .mg-icono:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mg-visor-barra p {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.mg-visor-barra p span {
+  color: #a9a7ad;
+  font-weight: 400;
+}
+
+.mg-escena {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+@media (min-width: 900px) {
+  .mg-escena {
+    padding: 12px 88px 24px;
+  }
+}
+
+.mg-medio {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-medio img,
+.mg-medio video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.mg-flecha {
+  display: none !important;
+}
+
+@media (min-width: 900px) and (hover: hover) {
+  .mg-flecha {
+    display: grid !important;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #f6f1ec !important;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  .mg-flecha:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+  }
+  .mg-flecha:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+  .mg-flecha-izq {
+    left: 20px;
+  }
+  .mg-flecha-der {
+    right: 20px;
+  }
+}
+
+.mg-visor-pie {
+  flex: none;
+  margin: 0;
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 0.72rem;
+  color: #a9a7ad;
+}
+
+/* ---------- Cola de descargas (celular) ---------- */
+.mg-cola {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+@media (min-width: 640px) {
+  .mg-cola {
+    align-items: center;
+  }
+}
+
+.mg-cola-caja {
+  width: 100%;
+  max-width: 380px;
+  padding: 22px;
+  background: #141317;
+  color: #f6f1ec;
+  border: 1px solid rgba(184, 184, 188, 0.16);
+}
+
+.mg-cola-caja .mg-rotulo {
+  margin: 0;
+}
+
+.mg-cola-caja h4 {
+  margin: 8px 0 0;
+  font-family: var(--mg-display);
+  font-weight: 500;
+  font-size: 1.5rem;
+}
+
+.mg-cola-txt {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: #a9a7ad;
+}
+
+.mg-cola-img {
+  margin-top: 14px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.mg-cola-img img {
+  display: block;
+  margin: 0 auto;
+  max-height: 160px;
+  object-fit: contain;
+}
+
+.mg-ancho {
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px 18px;
+}
+
+.mg-cola-cancelar {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  font-size: 0.85rem;
+  color: #a9a7ad !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg *,
+  .mg *::before,
+  .mg *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

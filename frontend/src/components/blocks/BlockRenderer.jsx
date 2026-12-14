@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import Lightbox from 'yet-another-react-lightbox'
 import 'yet-another-react-lightbox/styles.css'
-import { mediaUrl } from '../../services/api'
+import { mediaUrl, thumbUrl } from '../../services/api'
 import { youtubeId } from '../../lib/utils'
 import { AnimatedMedia } from '../amicro/MicroInteractions'
 import { CoverFlowCarousel } from '../amicro/CardLayouts'
@@ -14,17 +14,54 @@ function alignClass(align) {
   return 'text-left'
 }
 
-export default function BlockRenderer({ blocks = [] }) {
+function blockKey(block) {
+  return block.id || `${block.type}-${block.position}`
+}
+
+/**
+ * Sets de la galería: cada carrusel del evento es un set.
+ * Nombre = título/subtítulo que tiene justo arriba (ej. "Tiras animadas");
+ * si no tiene, "Fotos" o "Videos" según su contenido.
+ */
+function buildGallerySets(blocks) {
+  const sets = []
+  const used = new Map()
+  let heading = null
+  blocks.forEach((block) => {
+    const { type, content = {} } = block
+    if ((type === 'title' || type === 'subtitle') && content.text) {
+      heading = String(content.text).trim()
+      return
+    }
+    if (type !== 'carousel') return
+    const items = (content.items || []).filter((item) => item.url || item.src)
+    if (!items.length) return
+    const allVideo = items.every((item) => item.type === 'video')
+    let title = heading || (allVideo ? 'Videos' : 'Fotos')
+    const n = (used.get(title) || 0) + 1
+    used.set(title, n)
+    if (n > 1) title = `${title} ${n}`
+    sets.push({ id: blockKey(block), title, items })
+    heading = null
+  })
+  return sets
+}
+
+export default function BlockRenderer({ blocks = [], eventTitle, eventSubtitle }) {
+  const gallery = useMemo(
+    () => ({ sets: buildGallerySets(blocks), title: eventTitle, subtitle: eventSubtitle }),
+    [blocks, eventTitle, eventSubtitle],
+  )
   return (
     <div className="prose-event space-y-10">
       {blocks.map((block) => (
-        <Block key={block.id || `${block.type}-${block.position}`} block={block} />
+        <Block key={blockKey(block)} block={block} gallery={gallery} />
       ))}
     </div>
   )
 }
 
-function Block({ block }) {
+function Block({ block, gallery }) {
   const { type, content = {}, settings = {} } = block
 
   switch (type) {
@@ -136,7 +173,7 @@ function Block({ block }) {
     }
 
     case 'carousel':
-      return <CarouselBlock content={content} />
+      return <CarouselBlock content={content} blockId={blockKey(block)} gallery={gallery} />
 
     case 'two_columns':
       return (
@@ -224,7 +261,7 @@ function Block({ block }) {
   }
 }
 
-function CarouselBlock({ content }) {
+function CarouselBlock({ content, blockId, gallery }) {
   const [open, setOpen] = useState(false)
   const [index, setIndex] = useState(0)
   const items = (content.items || []).filter((item) => item.url || item.src)
@@ -257,7 +294,11 @@ function CarouselBlock({ content }) {
         key="carousel-gallery"
         open={open}
         items={items}
+        sets={gallery?.sets}
+        initialSet={Math.max(0, gallery?.sets?.findIndex((s) => s.id === blockId) ?? 0)}
         initialIndex={index}
+        title={gallery?.title || 'Galería'}
+        subtitle={gallery?.subtitle}
         onClose={() => setOpen(false)}
       />
     </>
@@ -312,10 +353,15 @@ function GalleryBlock({ content }) {
           >
             <AnimatedMedia delay={(i % 6) * 0.05} variant={i} className="h-full">
               <img
-                src={mediaUrl(img.url)}
+                src={thumbUrl(img.url)}
                 alt={img.alt || ''}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
+                onError={(e) => {
+                  const full = mediaUrl(img.url)
+                  if (full && e.currentTarget.src !== full) e.currentTarget.src = full
+                }}
               />
             </AnimatedMedia>
           </button>

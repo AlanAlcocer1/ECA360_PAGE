@@ -26,6 +26,20 @@ export const mediaUrl = (path) => {
   return `${API_URL}${normalized}`
 }
 
+/** Prefer thumbnails/t_{stem}.webp for cards/grids; falls back to full URL if no /images/ path. */
+export const thumbUrl = (path) => {
+  const url = mediaUrl(path)
+  if (!url || url.includes('/thumbnails/')) return url
+  const marker = '/images/'
+  const idx = url.lastIndexOf(marker)
+  if (idx < 0) return url
+  const name = url.slice(idx + marker.length).split('?')[0]
+  if (!name || name.includes('/')) return url
+  const stem = name.replace(/\.[^.]+$/, '')
+  if (!stem) return url
+  return `${url.slice(0, idx)}/thumbnails/t_${stem}.webp`
+}
+
 const api = axios.create({
   baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },

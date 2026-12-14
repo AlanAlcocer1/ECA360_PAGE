@@ -45,11 +45,20 @@ function LinktreeIcon({ size, className }) {
   )
 }
 
+function TikTokIcon({ size, className }) {
+  return (
+    <Svg size={size} className={className}>
+      <path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 1 0 5.3 6.2V8.6a7.9 7.9 0 0 0 4.4 1.4V6.7a4.6 4.6 0 0 1-4.4-4.7z" />
+    </Svg>
+  )
+}
+
 const iconMap = {
   instagram: InstagramIcon,
   facebook: FacebookIcon,
   whatsapp: WhatsAppIcon,
   linktree: LinktreeIcon,
+  tiktok: TikTokIcon,
 }
 
 export function SocialIcon({ id, size = 20, className = '' }) {

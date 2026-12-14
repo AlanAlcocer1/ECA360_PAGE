@@ -8,8 +8,16 @@ import EventCard, { EventCardSkeleton } from './EventCard'
 /**
  * Listado público de eventos (búsqueda, año, scroll infinito).
  * Los del día van primero y más grandes.
+ * loadMode="button": carga `pageSize` eventos y un botón "Ver más" trae los siguientes
+ * (sin scroll infinito, para que la página no crezca sola al bajar).
  */
-export default function EventsBrowse({ tone = 'light', onEventsChange, className = '' }) {
+export default function EventsBrowse({
+  tone = 'light',
+  onEventsChange,
+  className = '',
+  pageSize = 9,
+  loadMode = 'infinite',
+}) {
   const [events, setEvents] = useState([])
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
@@ -19,6 +27,7 @@ export default function EventsBrowse({ tone = 'light', onEventsChange, className
   const [years, setYears] = useState([])
   const debouncedSearch = useDebounce(search, 350)
   const dark = tone === 'dark'
+  const conBoton = loadMode === 'button'
   const onEventsChangeRef = useRef(onEventsChange)
   onEventsChangeRef.current = onEventsChange
 
@@ -32,7 +41,7 @@ export default function EventsBrowse({ tone = 'light', onEventsChange, className
       try {
         const { data } = await eventsApi.list({
           page: pageNum,
-          page_size: 9,
+          page_size: pageSize,
           search: debouncedSearch || undefined,
           year: year || undefined,
         })
@@ -49,14 +58,14 @@ export default function EventsBrowse({ tone = 'light', onEventsChange, className
         setLoading(false)
       }
     },
-    [debouncedSearch, year],
+    [debouncedSearch, year, pageSize],
   )
 
   useEffect(() => {
     fetchPage(1, true)
   }, [fetchPage])
 
-  const sentinelRef = useInfiniteScroll(hasMore, loading, () => fetchPage(page + 1))
+  const sentinelRef = useInfiniteScroll(!conBoton && hasMore, loading, () => fetchPage(page + 1))
 
   const { todayEvents, pastEvents } = useMemo(() => {
     const today = []
@@ -117,12 +126,14 @@ export default function EventsBrowse({ tone = 'light', onEventsChange, className
           {todayEvents.length > 0 && pastEvents.length > 0 && (
             <p className="events-browse__pasado-label">Anteriores y novedades</p>
           )}
-          <div className="events-browse__grid events-browse__grid--pasado">
+          <div
+            className={`events-browse__grid events-browse__grid--pasado${conBoton ? ' events-browse__grid--paginado' : ''}`}
+          >
             {pastEvents.map((event, i) => (
               <EventCard key={event.id} event={event} index={i} tone={tone} featured={false} />
             ))}
             {loading &&
-              Array.from({ length: events.length ? 3 : 6 }).map((_, i) => (
+              Array.from({ length: conBoton ? pageSize : events.length ? 3 : 6 }).map((_, i) => (
                 <EventCardSkeleton key={`sk-${i}`} tone={tone} />
               ))}
           </div>
@@ -133,7 +144,17 @@ export default function EventsBrowse({ tone = 'light', onEventsChange, className
         <p className="events-browse__empty">No hay eventos publicados todavía.</p>
       )}
 
-      <div ref={sentinelRef} className="events-browse__sentinel" />
+      {conBoton ? (
+        hasMore && !loading && events.length > 0 ? (
+          <div className="events-browse__mas">
+            <button type="button" className="events-browse__mas-btn" onClick={() => fetchPage(page + 1)}>
+              Ver más eventos
+            </button>
+          </div>
+        ) : null
+      ) : (
+        <div ref={sentinelRef} className="events-browse__sentinel" />
+      )}
     </div>
   )
 }

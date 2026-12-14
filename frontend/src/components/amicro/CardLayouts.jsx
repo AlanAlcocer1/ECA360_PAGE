@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Images, Play } from 'lucide-react'
-import { mediaUrl } from '../../services/api'
+import { mediaUrl, thumbUrl } from '../../services/api'
 
 function loadSize(url) {
   return new Promise((resolve) => {
@@ -109,11 +109,12 @@ export function CoverFlowCarousel({
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      const sample = items.slice(0, 12)
+      // Solo unas pocas thumbs para medir aspect — no descargar 12 full-res al montar.
+      const sample = items.slice(0, 4)
       const sizes = await Promise.all(
         sample.map((item) => {
-          const url = mediaUrl(item.type === 'video' && item.poster ? item.poster : item.src)
-          return loadSize(url)
+          const raw = item.type === 'video' && item.poster ? item.poster : item.src
+          return loadSize(thumbUrl(raw) || mediaUrl(raw))
         }),
       )
       if (cancelled) return
@@ -228,7 +229,8 @@ export function CoverFlowCarousel({
           if (absOffset > 3) return null
 
           const isPast = i < activeIndex
-          const src = mediaUrl(item.src)
+          const full = mediaUrl(item.src)
+          const src = thumbUrl(item.src) || full
           const poster = item.poster ? mediaUrl(item.poster) : src
 
           return (
@@ -264,7 +266,11 @@ export function CoverFlowCarousel({
                     className="h-full w-full"
                     style={{ objectFit: layout.objectFit }}
                     loading={absOffset <= 1 ? 'eager' : 'lazy'}
+                    decoding="async"
                     draggable={false}
+                    onError={(e) => {
+                      if (full && e.currentTarget.src !== full) e.currentTarget.src = full
+                    }}
                   />
                   {item.type === 'video' && (
                     <span className="absolute inset-0 flex items-center justify-center bg-black/30 text-white">
