@@ -146,7 +146,8 @@ def get_by_slug(slug: str, db: Session = Depends(get_db)):
 
 @router.get("/slug/{slug}/related", response_model=list[EventListItem])
 def get_related(slug: str, db: Session = Depends(get_db)):
-    event = event_service.get_event_by_slug(db, slug, published_only=True)
+    # Sin blocks: solo hace falta id/template para armar relacionados.
+    event = event_service.get_event_by_slug(db, slug, published_only=True, with_blocks=False)
     if not event:
         raise HTTPException(404, "Evento no encontrado")
     related = event_service.related_events(db, event)

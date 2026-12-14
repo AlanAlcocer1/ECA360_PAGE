@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import Lightbox from 'yet-another-react-lightbox'
 import 'yet-another-react-lightbox/styles.css'
-import { mediaUrl } from '../../services/api'
+import { mediaUrl, thumbUrl } from '../../services/api'
 import { youtubeId } from '../../lib/utils'
 import { AnimatedMedia } from '../amicro/MicroInteractions'
 import { CoverFlowCarousel } from '../amicro/CardLayouts'
@@ -353,10 +353,15 @@ function GalleryBlock({ content }) {
           >
             <AnimatedMedia delay={(i % 6) * 0.05} variant={i} className="h-full">
               <img
-                src={mediaUrl(img.url)}
+                src={thumbUrl(img.url)}
                 alt={img.alt || ''}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
+                onError={(e) => {
+                  const full = mediaUrl(img.url)
+                  if (full && e.currentTarget.src !== full) e.currentTarget.src = full
+                }}
               />
             </AnimatedMedia>
           </button>

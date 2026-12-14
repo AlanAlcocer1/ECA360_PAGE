@@ -277,20 +277,19 @@ def delete_event(db: Session, event_id: int) -> bool:
 
 
 def get_event_by_id(db: Session, event_id: int) -> Optional[Event]:
+    # No cargar comments: EventOut solo necesita comments_count (query aparte).
     return (
         db.query(Event)
-        .options(joinedload(Event.blocks), joinedload(Event.comments))
+        .options(joinedload(Event.blocks))
         .filter(Event.id == event_id)
         .first()
     )
 
 
-def get_event_by_slug(db: Session, slug: str, published_only: bool = True) -> Optional[Event]:
-    q = (
-        db.query(Event)
-        .options(joinedload(Event.blocks), joinedload(Event.comments))
-        .filter(Event.slug == slug)
-    )
+def get_event_by_slug(db: Session, slug: str, published_only: bool = True, *, with_blocks: bool = True) -> Optional[Event]:
+    q = db.query(Event).filter(Event.slug == slug)
+    if with_blocks:
+        q = q.options(joinedload(Event.blocks))
     if published_only:
         q = q.filter(Event.status == "published")
     return q.first()

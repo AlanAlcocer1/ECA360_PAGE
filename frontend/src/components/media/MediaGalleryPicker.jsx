@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, Play, X } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { getApiBaseUrl, mediaUrl } from '../../services/api'
+import { getApiBaseUrl, mediaUrl, thumbUrl } from '../../services/api'
 import './media-gallery.css'
 
 function itemSrc(item) {
@@ -11,7 +11,7 @@ function itemSrc(item) {
 
 function itemThumb(item) {
   if (item.type === 'video' && item.poster) return mediaUrl(item.poster)
-  return itemSrc(item)
+  return thumbUrl(item.url || item.src)
 }
 
 /** Nombres que manda la cabina/ingest — no sirven como nombre de descarga. */

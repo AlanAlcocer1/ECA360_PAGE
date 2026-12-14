@@ -8,7 +8,7 @@ import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/thumbs'
 import 'yet-another-react-lightbox/styles.css'
-import { mediaUrl } from '../../services/api'
+import { mediaUrl, thumbUrl } from '../../services/api'
 
 /**
  * Carrusel con marco de altura FIJA.
@@ -140,10 +140,15 @@ export default function MediaCarousel({ items = [], fit = 'cover' }) {
                 </div>
               ) : (
                 <img
-                  src={mediaUrl(item.src)}
+                  src={thumbUrl(item.src)}
                   alt=""
                   className="h-full w-full object-cover"
                   loading="lazy"
+                  decoding="async"
+                  onError={(e) => {
+                    const full = mediaUrl(item.src)
+                    if (full && e.currentTarget.src !== full) e.currentTarget.src = full
+                  }}
                 />
               )}
             </button>
