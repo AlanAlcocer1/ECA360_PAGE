@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Calendar, MapPin } from 'lucide-react'
 import { formatDate, isEventToday } from '../../lib/utils'
-import { mediaUrl } from '../../services/api'
+import { mediaUrl, thumbUrl } from '../../services/api'
 
 export default function EventCard({ event, index = 0, tone = 'light', featured: featuredProp }) {
   const dark = tone === 'dark'
@@ -51,10 +51,15 @@ export default function EventCard({ event, index = 0, tone = 'light', featured: 
           )}
           {event.cover_image ? (
             <motion.img
-              src={mediaUrl(event.cover_image)}
+              src={thumbUrl(event.cover_image)}
               alt={event.title}
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover"
+              onError={(e) => {
+                const full = mediaUrl(event.cover_image)
+                if (full && e.currentTarget.src !== full) e.currentTarget.src = full
+              }}
               whileHover={{ scale: 1.07 }}
               transition={{ duration: 0.7 }}
             />

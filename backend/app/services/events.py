@@ -75,11 +75,13 @@ def _thumbnail_map(db: Session, urls: list[str]) -> dict[str, str]:
 
 def mural_photos(db: Session, *, limit: int = 16, per_event: int = 4) -> list[dict[str, str]]:
     """Muestra variada de fotos de galería/carrusel de eventos publicados (con thumbs)."""
+    # Solo los eventos más recientes: cargar TODOS los publicados + blocks era demasiado caro.
     events = (
         db.query(Event)
         .options(joinedload(Event.blocks))
         .filter(Event.status == "published")
         .order_by(Event.event_date.desc(), Event.created_at.desc())
+        .limit(24)
         .all()
     )
     buckets: list[list[dict[str, str]]] = []
@@ -349,6 +351,19 @@ def related_events(db: Session, event: Event, limit: int = 3) -> list[Event]:
 
 def comments_count(db: Session, event_id: int) -> int:
     return db.query(func.count(Comment.id)).filter(Comment.event_id == event_id, Comment.approved.is_(True)).scalar() or 0
+
+
+def comments_counts_map(db: Session, event_ids: list[int]) -> dict[int, int]:
+    """Una sola query en vez de N× COUNT por evento (evita N+1 en listados)."""
+    if not event_ids:
+        return {}
+    rows = (
+        db.query(Comment.event_id, func.count(Comment.id))
+        .filter(Comment.event_id.in_(event_ids), Comment.approved.is_(True))
+        .group_by(Comment.event_id)
+        .all()
+    )
+    return {int(eid): int(n) for eid, n in rows}
 
 
 def dashboard_stats(db: Session) -> dict:
