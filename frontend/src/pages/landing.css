@@ -945,16 +945,47 @@
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 }
+.landing-galeria .pq-cabeza {
+  display: contents;
+}
+/* Paquete único: la misma foto completa (4:3), sin recorte ni degradado, en celular y PC */
 .landing-galeria .pq-cards.uno .pq-foto {
-  aspect-ratio: auto;
-  min-height: 100%;
+  aspect-ratio: 4 / 3;
 }
 .landing-galeria .pq-cards.uno .pq-foto::after {
-  background: linear-gradient(90deg, transparent 60%, rgba(24, 23, 28, 0.95));
+  display: none;
 }
-.landing-galeria .pq-cards.uno .pq-cuerpo {
-  margin-top: 0;
-  padding: 34px;
+.landing-galeria .pq-cards.uno .pq-sello {
+  left: auto;
+  right: 14px;
+}
+@media (min-width: 901px) {
+  .landing-galeria .pq-cards.uno .pq-cuerpo {
+    display: contents;
+  }
+  .landing-galeria .pq-cards.uno .pq-cabeza {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 34px;
+  }
+  .landing-galeria .pq-cards.uno .pq-lema {
+    min-height: 0;
+  }
+  .landing-galeria .pq-cards.uno .pq-cot {
+    margin-bottom: 0;
+  }
+  .landing-galeria .pq-cards.uno .pq-detalle {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 44px;
+    padding: 26px 34px 34px;
+    border-top: 1px solid var(--linea);
+  }
+  .landing-galeria .pq-cards.uno .pq-base {
+    grid-column: 1 / -1;
+  }
 }
 @media (max-width: 900px) {
   .landing-galeria .pq-cards {
@@ -964,15 +995,9 @@
   .landing-galeria .pq-cards.uno .pq-card {
     grid-template-columns: 1fr;
   }
-  .landing-galeria .pq-cards.uno .pq-foto {
-    aspect-ratio: 4 / 3;
-  }
-  .landing-galeria .pq-cards.uno .pq-foto::after {
-    background: linear-gradient(180deg, transparent 45%, rgba(24, 23, 28, 0.95));
-  }
   .landing-galeria .pq-cards.uno .pq-cuerpo {
-    margin-top: -46px;
-    padding: 0 22px 24px;
+    margin-top: 0;
+    padding: 22px 22px 24px;
   }
 }
 .landing-galeria .pq-guia {
@@ -1761,14 +1786,25 @@
   .landing-galeria .pq-card:hover {
     transform: none;
   }
-  .landing-galeria .pq-foto,
-  .landing-galeria .pq-cards.uno .pq-foto {
+  .landing-galeria .pq-foto {
     aspect-ratio: 16 / 10;
+  }
+  .landing-galeria .pq-cards.uno .pq-foto {
+    aspect-ratio: 4 / 3;
   }
   .landing-galeria .pq-cuerpo,
   .landing-galeria .pq-cards.uno .pq-cuerpo {
     padding: 0 18px 18px;
     margin-top: -40px;
+  }
+  .landing-galeria .pq-cards.uno .pq-cuerpo {
+    margin-top: 0;
+    padding-top: 20px;
+  }
+  .landing-galeria .pq-cards.uno .pq-sello {
+    top: 5px;
+    right: 8px;
+    padding: 0.45em 0.8em;
   }
   .landing-galeria .pq-card h3 {
     font-size: 2.1rem;
@@ -2016,5 +2052,34 @@
     text-transform: uppercase;
     text-decoration: none;
     cursor: pointer;
+  }
+}
+
+/* ---------- 4 servicios (stand de llaveros) y 2 tarjetas en Experiencia completa ---------- */
+.landing-galeria .pq-tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.landing-galeria .pq-guia {
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+}
+@media (min-width: 901px) {
+  .landing-galeria .pq-cards.dos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1100px) {
+  .landing-galeria .pq-guia {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-galeria .pq-guia h3 {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .landing-galeria .pq-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landing-galeria .pq-guia {
+    grid-template-columns: 1fr;
   }
 }

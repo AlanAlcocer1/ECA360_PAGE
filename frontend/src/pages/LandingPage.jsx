@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  KeyRound,
   Clock,
   CreditCard,
   MapPin,
@@ -145,7 +146,7 @@ function buildMuroPiezas(photos) {
 /* ---------- Paquetes: pestañas tipo botón + tarjetas con foto (sin precios) ----------
    En celular: las tarjetas van en carrusel horizontal (deslizar) y el detalle de cada
    paquete se abre con "Ver qué incluye", para no tener que bajar tanto. */
-const ICONO_GRUPO = { fotos: Camera, 360: Rotate3d, estelar: Sparkles }
+const ICONO_GRUPO = { fotos: Camera, llaveros: KeyRound, 360: Rotate3d, estelar: Sparkles }
 
 function PaqueteCard({ p, grupo }) {
   const [abierto, setAbierto] = useState(false)
@@ -156,32 +157,34 @@ function PaqueteCard({ p, grupo }) {
         {p.sello ? <span className="pq-sello">{p.sello}</span> : null}
       </div>
       <div className="pq-cuerpo">
-        <span className="pq-serv">{grupo.nombre}</span>
-        <h3>{p.nombre}</h3>
-        <p className="pq-lema">{p.lema}</p>
-        <span className="pq-dur">
-          <Clock size={15} strokeWidth={2} aria-hidden />
-          {p.duracion}
-        </span>
-        <a
-          className="btn btn-principal pq-cot"
-          href={waUrl(
-            `Hola ECA, me interesa el paquete ${p.nombre} (${grupo.nombre}). ¿Me compartes los detalles para mi fecha?`,
-          )}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Cotizar {p.nombre}
-        </a>
-        <button
-          type="button"
-          className="pq-ver"
-          aria-expanded={abierto}
-          onClick={() => setAbierto((v) => !v)}
-        >
-          {abierto ? 'Ocultar detalles' : 'Ver qué incluye'}
-          <ChevronDown size={16} aria-hidden />
-        </button>
+        <div className="pq-cabeza">
+          <span className="pq-serv">{grupo.nombre}</span>
+          <h3>{p.nombre}</h3>
+          <p className="pq-lema">{p.lema}</p>
+          <span className="pq-dur">
+            <Clock size={15} strokeWidth={2} aria-hidden />
+            {p.duracion}
+          </span>
+          <a
+            className="btn btn-principal pq-cot"
+            href={waUrl(
+              `Hola ECA, me interesa el paquete ${p.nombre} (${grupo.nombre}). ¿Me compartes los detalles para mi fecha?`,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Cotizar {p.corto || p.nombre}
+          </a>
+          <button
+            type="button"
+            className="pq-ver"
+            aria-expanded={abierto}
+            onClick={() => setAbierto((v) => !v)}
+          >
+            {abierto ? 'Ocultar detalles' : 'Ver qué incluye'}
+            <ChevronDown size={16} aria-hidden />
+          </button>
+        </div>
         <div className="pq-detalle">
           <p className="pq-base">{p.base}</p>
           {p.listas.map((l, i) => (
@@ -297,7 +300,7 @@ function Paquetes() {
         ) : null}
 
         <div
-          className={`pq-cards${varios ? '' : ' uno'}`}
+          className={`pq-cards${varios ? '' : ' uno'}${grupo.paquetes.length === 2 ? ' dos' : ''}`}
           role="tabpanel"
           ref={carruselRef}
           onScroll={onScrollCarrusel}
@@ -329,13 +332,17 @@ function Paquetes() {
             <b>Quiero fotos impresas</b>
             <span>Para que tus invitados se lleven su recuerdo en la mano: cabina de fotos.</span>
           </button>
+          <button type="button" onClick={() => irA('llaveros')}>
+            <b>Quiero que se lleven un llavero</b>
+            <span>Su foto convertida en llavero, uno por invitado: stand de llaveros + fotos.</span>
+          </button>
           <button type="button" onClick={() => irA('360')}>
             <b>Quiero videos en cámara lenta</b>
             <span>Para compartir en redes al instante: Plataforma 360.</span>
           </button>
           <button type="button" onClick={() => irA('estelar')}>
-            <b>Quiero las dos</b>
-            <span>Cabina de fotos y 360 funcionando al mismo tiempo: Estelar.</span>
+            <b>Quiero todo</b>
+            <span>Fotos y 360 al mismo tiempo (Estelar), o además los llaveros (Diamante).</span>
           </button>
         </div>
       </div>
