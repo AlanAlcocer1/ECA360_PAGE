@@ -89,6 +89,42 @@ export const GRUPOS_PAQUETES = [
     ],
   },
   {
+    id: 'llaveros',
+    nombre: 'Stand de llaveros',
+    sub: 'Llaveros + fotos',
+    paquetes: [
+      {
+        nombre: 'Stand de llaveros + Fotos',
+        corto: 'Stand de llaveros',
+        sello: 'Un llavero por invitado',
+        foto: '/landing/paquete-llaveros.jpg',
+        lema: 'Cada invitado se lleva su foto convertida en llavero, armado ahí mismo en el stand.',
+        duracion: 'De 1 a 3 horas, según tus invitados',
+        base: 'Incluye:',
+        listas: [
+          {
+            titulo: 'Stand de llaveros',
+            items: [
+              '<b>Llaveros de acrílico de doble cara</b>: su foto de un lado y el diseño de tu evento del otro',
+              'Un llavero por invitado, en paquetes de <b>50 a 200 invitados</b>',
+              'Llaveros armados al momento en el stand',
+            ],
+          },
+          {
+            titulo: 'Cabina de fotos',
+            items: [
+              'Cabina inflable con cámara e iluminación',
+              'Cada sesión imprime 2 tiras: una se entrega como foto y la otra se convierte en 2 llaveros',
+              'Diseño personalizado de la tira a tu temática (lo apruebas antes)',
+              'Fotos digitales para descargar',
+              'Personal de ECA durante todo el evento',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: '360',
     nombre: 'Plataforma 360',
     sub: 'Videos en cámara lenta',
@@ -139,7 +175,7 @@ export const GRUPOS_PAQUETES = [
   {
     id: 'estelar',
     nombre: 'Experiencia completa',
-    sub: 'Fotos + 360',
+    sub: 'Todo en uno',
     paquetes: [
       {
         nombre: 'Estelar',
@@ -164,6 +200,32 @@ export const GRUPOS_PAQUETES = [
               'Cortesía: animación con micrófono',
               'Cortesía: álbum digital en PDF',
             ],
+          },
+        ],
+      },
+      {
+        nombre: 'Diamante',
+        sello: 'Las tres experiencias',
+        foto: '/landing/paquete-diamante.jpg',
+        lema: 'Stand de llaveros, cabina de fotos y Plataforma 360 en un solo paquete.',
+        duracion: '2 h 30 min',
+        base: 'Incluye:',
+        listas: [
+          {
+            titulo: 'Stand de llaveros + Cabina de fotos',
+            items: [
+              '<b>100 llaveros de acrílico</b> de doble cara y 50 tiras impresas',
+              'Llaveros armados al momento en el stand',
+              'Diseño personalizado de la tira a tu temática',
+            ],
+          },
+          {
+            titulo: 'Plataforma 360',
+            items: ['Todo lo del paquete Gold', 'Cabina inflable Deluxe con luces RGB y alfombra roja'],
+          },
+          {
+            titulo: 'Y además',
+            items: ['Equipo de sonido', 'Animación con micrófono', 'Cortesía: álbum digital en PDF'],
           },
         ],
       },

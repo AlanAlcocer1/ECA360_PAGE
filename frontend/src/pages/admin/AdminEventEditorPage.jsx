@@ -5,6 +5,16 @@ import { ArrowLeft, Save, Upload } from 'lucide-react'
 import { eventsApi, mediaUrl, uploadApi } from '../../services/api'
 import { fromDatetimeLocalValue, toDatetimeLocalValue } from '../../lib/utils'
 import BlockEditor from '../../components/admin/BlockEditor'
+import localTemplates, { MAX_PLANTILLA, customTemplateBlocks } from '../../lib/templates'
+
+/** Valor interno del selector para "Escribir otra plantilla"; nunca se guarda. */
+const ESCRIBIR = '__escribir__'
+
+const limpiarNombre = (texto) => texto.trim().replace(/\s+/g, ' ')
+const mismoNombre = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0
+
+const conIds = (blocks) =>
+  blocks.map((b, i) => ({ ...b, id: `tmp_${Date.now()}_${i}`, position: i }))
 
 export default function AdminEventEditorPage() {
   const { id } = useParams()
@@ -14,6 +24,9 @@ export default function AdminEventEditorPage() {
   const [loading, setLoading] = useState(!isNew)
   const [saving, setSaving] = useState(false)
   const [templates, setTemplates] = useState([])
+  const [templatesUsadas, setTemplatesUsadas] = useState([])
+  const [escribiendo, setEscribiendo] = useState(false)
+  const [plantillaNueva, setPlantillaNueva] = useState('')
   const [form, setForm] = useState({
     title: '',
     slug: '',
@@ -31,6 +44,11 @@ export default function AdminEventEditorPage() {
 
   useEffect(() => {
     eventsApi.templates().then(({ data }) => setTemplates(data)).catch(() => {})
+    // Plantillas escritas a mano en eventos anteriores, para volver a elegirlas
+    eventsApi
+      .adminList({ page_size: 100 })
+      .then(({ data }) => setTemplatesUsadas(data.items.map((e) => e.template).filter(Boolean)))
+      .catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -66,6 +84,51 @@ export default function AdminEventEditorPage() {
 
   const setField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }))
 
+  const propias = [...templatesUsadas, form.template]
+    .filter((nombre) => nombre && !templates.some((t) => t.key === nombre))
+    .filter((nombre, i, lista) => lista.findIndex((otro) => mismoNombre(otro, nombre)) === i)
+    .sort((a, b) => a.localeCompare(b, 'es'))
+
+  /**
+   * Plantilla escrita a mano. Si el nombre ya existe se reutiliza; los bloques
+   * iniciales solo se agregan cuando el evento está vacío, para no borrar contenido.
+   */
+  const resolverPropia = (texto, blocks) => {
+    const nombre = limpiarNombre(texto)
+    const predeterminada = templates.find((t) => mismoNombre(t.label, nombre))
+    if (predeterminada) return { predeterminada }
+    const template = propias.find((p) => mismoNombre(p, nombre)) || nombre
+    return { template, blocks: blocks.length ? blocks : conIds(customTemplateBlocks(template)) }
+  }
+
+  const aplicarPropia = (texto) => {
+    if (!limpiarNombre(texto)) {
+      toast.error('Escribe el nombre de la plantilla')
+      return
+    }
+    setEscribiendo(false)
+    setPlantillaNueva('')
+    const { predeterminada, template, blocks } = resolverPropia(texto, form.blocks)
+    if (predeterminada) {
+      applyTemplate(predeterminada.key)
+      return
+    }
+    setForm((prev) => ({ ...prev, template, blocks }))
+    toast.success(`Plantilla "${template}" aplicada`)
+  }
+
+  const elegirPlantilla = (valor) => {
+    if (valor === ESCRIBIR) {
+      setEscribiendo(true)
+      return
+    }
+    setEscribiendo(false)
+    setPlantillaNueva('')
+    if (!valor) setField('template', '')
+    else if (templates.some((t) => t.key === valor)) applyTemplate(valor)
+    else aplicarPropia(valor)
+  }
+
   const applyTemplate = async (key) => {
     if (!key) return
     const tpl = templates.find((t) => t.key === key)
@@ -80,7 +143,6 @@ export default function AdminEventEditorPage() {
       // Workaround: apply by posting then... Actually backend get_template is used on create when blocks empty.
       // For editor UX, call create with temporary? Too heavy.
       // Simplest: store templates with blocks in frontend helper.
-      const { default: localTemplates } = await import('../../lib/templates')
       const blocks = localTemplates[key] || []
       setForm((prev) => ({
         ...prev,
@@ -120,6 +182,17 @@ export default function AdminEventEditorPage() {
       toast.error('El título es obligatorio')
       return
     }
+    // Si dejó una plantilla escrita sin presionar "Usar", también se guarda
+    let { template, blocks } = form
+    if (escribiendo && limpiarNombre(plantillaNueva)) {
+      const propia = resolverPropia(plantillaNueva, form.blocks)
+      template = propia.predeterminada?.key || propia.template
+      blocks = propia.blocks || form.blocks
+      setForm((prev) => ({ ...prev, template, blocks }))
+      setEscribiendo(false)
+      setPlantillaNueva('')
+    }
+
     setSaving(true)
     const payload = {
       title: form.title,
@@ -128,12 +201,12 @@ export default function AdminEventEditorPage() {
       cover_image: form.cover_image || null,
       event_date: fromDatetimeLocalValue(form.event_date),
       location: form.location || null,
-      template: form.template || null,
+      template: template || null,
       status: statusOverride || form.status,
       seo_title: form.seo_title || form.title,
       seo_description: form.seo_description || form.excerpt || null,
       og_image: form.og_image || form.cover_image || null,
-      blocks: form.blocks.map((b, i) => ({
+      blocks: blocks.map((b, i) => ({
         type: b.type,
         position: i,
         content: b.content || {},
@@ -241,8 +314,9 @@ export default function AdminEventEditorPage() {
           <div className="border border-line bg-white p-4">
             <h3 className="text-sm font-semibold">Plantilla</h3>
             <select
-              value={form.template}
-              onChange={(e) => applyTemplate(e.target.value)}
+              value={escribiendo ? ESCRIBIR : form.template}
+              onChange={(e) => elegirPlantilla(e.target.value)}
+              aria-label="Plantilla"
               className="mt-3 w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand"
             >
               <option value="">Sin plantilla</option>
@@ -251,7 +325,43 @@ export default function AdminEventEditorPage() {
                   {t.label}
                 </option>
               ))}
+              {propias.length > 0 && (
+                <optgroup label="Tus plantillas">
+                  {propias.map((nombre) => (
+                    <option key={nombre} value={nombre}>
+                      {nombre}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              <option value={ESCRIBIR}>Escribir otra…</option>
             </select>
+            {escribiendo && (
+              <div className="mt-2 flex gap-2">
+                <input
+                  autoFocus
+                  value={plantillaNueva}
+                  maxLength={MAX_PLANTILLA}
+                  onChange={(e) => setPlantillaNueva(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      aplicarPropia(plantillaNueva)
+                    }
+                  }}
+                  aria-label="Nombre de tu plantilla"
+                  className="min-w-0 flex-1 border border-line px-3 py-2 text-sm outline-none focus:border-brand"
+                  placeholder="Ej. Posada, Cumpleaños"
+                />
+                <button
+                  type="button"
+                  onClick={() => aplicarPropia(plantillaNueva)}
+                  className="bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+                >
+                  Usar
+                </button>
+              </div>
+            )}
             <p className="mt-2 text-xs text-muted">Al elegir una plantilla se generan los bloques automáticamente.</p>
           </div>
 

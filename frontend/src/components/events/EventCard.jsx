@@ -49,9 +49,10 @@ export default function EventCard({ event, index = 0, tone = 'light', featured: 
               Hoy
             </span>
           )}
+          {/* Destacada (HOY) se ve a ~720px: la miniatura de 400px se pixelea, ahí va la imagen completa. */}
           {event.cover_image ? (
             <motion.img
-              src={thumbUrl(event.cover_image)}
+              src={featured ? mediaUrl(event.cover_image) : thumbUrl(event.cover_image)}
               alt={event.title}
               loading="lazy"
               decoding="async"

@@ -47,4 +47,15 @@ const templates = {
   ]),
 }
 
+/** Largo máximo de la columna `template` en la base de datos. */
+export const MAX_PLANTILLA = 50
+
+/** Bloques iniciales para una plantilla escrita a mano (Posada, Cumpleaños, ...). */
+export const customTemplateBlocks = (nombre) =>
+  base([
+    { type: 'hero', content: { title: nombre, subtitle: '', image: '', overlay: true }, settings: { align: 'center', height: 'large' } },
+    { type: 'gallery', content: { images: [], columns: 3 }, settings: {} },
+    { type: 'carousel', content: { items: [] }, settings: {} },
+  ])
+
 export default templates
