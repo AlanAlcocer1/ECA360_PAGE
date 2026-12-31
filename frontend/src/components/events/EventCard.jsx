@@ -2,12 +2,34 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Calendar, MapPin } from 'lucide-react'
 import { formatDate, isEventToday } from '../../lib/utils'
-import { mediaUrl, thumbUrl } from '../../services/api'
+import { eventoUrl, mediaUrl, thumbUrl } from '../../services/api'
+
+/** Nombre visible de cada plantilla (antes salía "xv anos" en mayúsculas). */
+const TIPO_EVENTO = {
+  boda: 'Boda',
+  xv_anos: 'XV años',
+  graduacion: 'Graduación',
+  corporativo: 'Empresa',
+  cumpleanos: 'Cumpleaños',
+  bautizo: 'Bautizo',
+  primera_comunion: 'Primera comunión',
+  evento_libre: '',
+}
+const tipoEvento = (t) => (t in TIPO_EVENTO ? TIPO_EVENTO[t] : t.replace(/_/g, ' '))
+
+/** Frases que pone la plantilla por defecto: no dicen nada del evento, no se muestran. */
+const FRASES_PLANTILLA = new Set([
+  'Una noche mágica para recordar siempre.',
+  'Cuenta la historia de tu evento a tu manera.',
+  'El inicio de un nuevo capítulo.',
+])
 
 export default function EventCard({ event, index = 0, tone = 'light', featured: featuredProp }) {
   const dark = tone === 'dark'
   const featured = featuredProp ?? isEventToday(event.event_date)
-  const href = `/evento/${event.slug}`
+  const href = dark ? eventoUrl(event.slug) : `/evento/${event.slug}`
+  const tipo = event.template ? tipoEvento(event.template) : ''
+  const resumen = FRASES_PLANTILLA.has((event.excerpt || '').trim()) ? '' : event.excerpt
   const entrances = [
     { opacity: 0, y: 28 },
     { opacity: 0, scale: 0.94, rotate: -1.5 },
@@ -90,7 +112,7 @@ export default function EventCard({ event, index = 0, tone = 'light', featured: 
           />
         </div>
         <div className="event-card__body pt-4">
-          {event.template && (
+          {tipo && (
             <p
               className={
                 dark
@@ -98,7 +120,7 @@ export default function EventCard({ event, index = 0, tone = 'light', featured: 
                   : 'mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand'
               }
             >
-              {event.template.replace('_', ' ')}
+              {tipo}
             </p>
           )}
           <h3
@@ -110,7 +132,7 @@ export default function EventCard({ event, index = 0, tone = 'light', featured: 
           >
             {event.title}
           </h3>
-          {event.excerpt && (
+          {resumen && (
             <p
               className={
                 dark
@@ -118,7 +140,7 @@ export default function EventCard({ event, index = 0, tone = 'light', featured: 
                   : `mt-2 leading-relaxed text-muted ${featured ? 'line-clamp-3 text-base' : 'line-clamp-2 text-sm'}`
               }
             >
-              {event.excerpt}
+              {resumen}
             </p>
           )}
           <div

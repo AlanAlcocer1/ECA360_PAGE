@@ -84,9 +84,12 @@ export default function EventsBrowse({
     return { todayEvents: today, pastEvents: past }
   }, [events])
 
-  return (
-    <div className={`events-browse ${dark ? 'events-browse--dark' : ''} ${className}`.trim()}>
-      <div className="events-browse__filters">
+  // En la portada (botón "Ver más") primero van las fotos y el buscador queda abajo
+  const filtrosAbajo = conBoton
+
+  const filtros = (
+      <div className={`events-browse__filters${filtrosAbajo ? ' events-browse__filters--abajo' : ''}`}>
+        {filtrosAbajo ? <p className="events-browse__buscar-label">¿Buscas tu evento?</p> : null}
         <div className="events-browse__search">
           <Search size={16} className="events-browse__search-icon" />
           <input
@@ -109,6 +112,11 @@ export default function EventsBrowse({
           ))}
         </select>
       </div>
+  )
+
+  return (
+    <div className={`events-browse ${dark ? 'events-browse--dark' : ''} ${className}`.trim()}>
+      {filtrosAbajo ? null : filtros}
 
       {todayEvents.length > 0 && (
         <div className="events-browse__hoy">
@@ -141,7 +149,9 @@ export default function EventsBrowse({
       )}
 
       {!loading && events.length === 0 && (
-        <p className="events-browse__empty">No hay eventos publicados todavía.</p>
+        <p className="events-browse__empty">
+          {debouncedSearch || year ? 'No encontramos ese evento. Prueba con otro nombre.' : 'No hay eventos publicados todavía.'}
+        </p>
       )}
 
       {conBoton ? (
@@ -155,6 +165,8 @@ export default function EventsBrowse({
       ) : (
         <div ref={sentinelRef} className="events-browse__sentinel" />
       )}
+
+      {filtrosAbajo ? filtros : null}
     </div>
   )
 }

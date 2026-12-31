@@ -19,6 +19,9 @@ export function getApiBaseUrl() {
   return API_URL
 }
 
+/** Página pública de un evento */
+export const eventoUrl = (slug) => `/evento/${slug}`
+
 export const mediaUrl = (path) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
@@ -79,6 +82,8 @@ export const eventsApi = {
 export const commentsApi = {
   byEvent: (eventId) => api.get(`/comments/event/${eventId}`),
   recent: (params) => api.get('/comments/recent', { params }),
+  /** Todas las reseñas por partes: { items, total, con_texto, promedio, has_more } */
+  public: (params) => api.get('/comments/public', { params }),
   create: (data) => api.post('/comments', data),
   adminList: (params) => api.get('/comments/admin/list', { params }),
   approve: (id) => api.patch(`/comments/${id}/approve`),

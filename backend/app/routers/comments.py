@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import or_
+from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
@@ -73,6 +73,49 @@ def comments_recent(
         .all()
     )
     return [_to_out(c) for c in comments]
+
+
+_SIN_TEXTO = ("", "—", "-", "–")
+
+
+@router.get("/public")
+def comments_public(
+    offset: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=40),
+    db: Session = Depends(get_db),
+):
+    """Todas las reseñas aprobadas de eventos publicados, por partes.
+
+    Orden: primero las que traen comentario y después las que solo tienen estrellas;
+    dentro de cada grupo, de la más reciente a la más antigua. Las nuevas aparecen
+    solas porque no hay lista fija: se leen de la base cada vez.
+    """
+    base = (
+        db.query(Comment)
+        .join(Event, Event.id == Comment.event_id)
+        .filter(Comment.approved.is_(True), Event.status == "published")
+    )
+    sin_texto = func.trim(func.coalesce(Comment.content, "")).in_(_SIN_TEXTO)
+    items = (
+        base.options(joinedload(Comment.event))
+        .order_by(case((sin_texto, 1), else_=0), Comment.created_at.desc(), Comment.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+    total, con_texto, promedio = base.with_entities(
+        func.count(Comment.id),
+        func.sum(case((sin_texto, 0), else_=1)),
+        func.avg(func.coalesce(Comment.rating, 5)),
+    ).one()
+    return {
+        "items": [_to_out(c) for c in items],
+        "total": int(total or 0),
+        "con_texto": int(con_texto or 0),
+        "promedio": round(float(promedio), 1) if promedio is not None else None,
+        "offset": offset,
+        "has_more": offset + len(items) < int(total or 0),
+    }
 
 
 @router.get("/admin/list", response_model=CommentPaginated)

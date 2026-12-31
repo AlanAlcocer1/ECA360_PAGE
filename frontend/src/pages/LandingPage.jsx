@@ -11,7 +11,6 @@ import {
   MapPin,
   Menu,
   MessageSquareQuote,
-  Quote,
   Rotate3d,
   Search,
   Sparkles,
@@ -564,6 +563,26 @@ export default function LandingPage() {
   const closeRedes = useCallback(() => setRedesOpen(false), [])
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [conFondo, setConFondo] = useState(false)
+  const [waFijo, setWaFijo] = useState(false)
+  const [portadaVisible, setPortadaVisible] = useState(true)
+  const accionesRef = useRef(null)
+  const portadaRef = useRef(null)
+
+  // Un solo vigilante barato (sin escuchar cada movimiento del scroll):
+  // - botón fijo de WhatsApp cuando el de la portada ya salió de la pantalla
+  // - el muro de fotos se detiene cuando la portada no se ve
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return undefined
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) {
+        if (e.target === accionesRef.current) setWaFijo(!e.isIntersecting && e.boundingClientRect.top < 0)
+        if (e.target === portadaRef.current) setPortadaVisible(e.isIntersecting)
+      }
+    })
+    if (accionesRef.current) io.observe(accionesRef.current)
+    if (portadaRef.current) io.observe(portadaRef.current)
+    return () => io.disconnect()
+  }, [])
 
   // Menú fijo en celular: toma fondo al bajar
   useEffect(() => {
@@ -705,7 +724,7 @@ export default function LandingPage() {
         <div className="menu-velo" aria-hidden onClick={() => setMenuAbierto(false)} />
       ) : null}
 
-      <section className="portada" id="inicio">
+      <section className={`portada${portadaVisible ? '' : ' portada--quieta'}`} id="inicio" ref={portadaRef}>
         <div className="muro" aria-hidden="true">
           {muroColumnas.map((col, ci) => (
             <div className="columna" key={ci}>
@@ -726,25 +745,18 @@ export default function LandingPage() {
             Fotos impresas al instante y videos 360 en cámara lenta para XV años, bodas y celebraciones
             en Mérida y todo Yucatán.
           </p>
-          <div className="acciones">
+          <div className="acciones" ref={accionesRef}>
             <a className="btn btn-principal" href={waUrl()} target="_blank" rel="noopener noreferrer">
-              Quiero algo así
+              Cotizar mi fecha por WhatsApp
             </a>
-            <a className="btn btn-linea" href="#eventos">
-              Ver eventos
+            <a className="enlace-suave" href="#eventos">
+              Ver eventos reales →
             </a>
           </div>
-          <a className="chip-opina" href="#opiniones">
-            <span className="chip-opina__ic">
-              <Quote size={15} aria-hidden />
-            </span>
-            <span>
-              <b>Mira lo que opinan de ECA</b> · <i>Ver reseñas →</i>
-            </span>
-          </a>
         </div>
       </section>
 
+      <main>
       <section id="eventos">
         <div className="envoltura">
           <div className="cabecera">
@@ -770,8 +782,16 @@ export default function LandingPage() {
       <Paquetes />
 
       <Ayuda />
+      </main>
 
       <Final />
+
+      {/* Celular: cotizar siempre a la mano, una vez que el botón de la portada ya no se ve */}
+      <div className={`wa-fijo${waFijo && !menuAbierto ? ' visible' : ''}`} inert={!waFijo || menuAbierto}>
+        <a className="btn btn-principal" href={waUrl()} target="_blank" rel="noopener noreferrer">
+          Cotizar por WhatsApp
+        </a>
+      </div>
 
       <SocialsModal open={redesOpen} onClose={closeRedes} />
     </div>
